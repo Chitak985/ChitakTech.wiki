@@ -1,9 +1,12 @@
 # Welcome to the Khemistry wiki!
-<img width="512" height="256" alt="image" src="https://github.com/user-attachments/assets/84169f16-5697-4f95-bb8f-76a8043de92f"/>
+<img width="512" height="256" alt="Khemistry logo" src="https://github.com/user-attachments/assets/84169f16-5697-4f95-bb8f-76a8043de92f"/>
 
 Khemistry is a mod that adds extensive chemistry to KSP by adding every single chemical and other complicated resources, making the game more realistic.
 
 If you would like to add support for Khemistry in your mod or need help as a KSP modder interacting with Khemistry, [https://github.com/Chitak985/khemistry/wiki/Khemistry-for-modders"](go here).
+
+## Mod Support
+Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
 ## Resources
 Khemistry thousands, of resources. Navigating through all of these is pretty hard, so here is a cheat sheet:
@@ -51,3 +54,11 @@ These resources can be found on the periodic table and their name always says "(
 
 ### Powder Resources
 Powder Resources are compounds that were ground down into powder to be used in something. They always have "Powder" in their name.
+
+## Oil Processing
+Khemistry introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
+
+<img width="1028" alt="Oil diagram" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/RefineryFlow.png/500px-RefineryFlow.png"/>
+
+## Ores & Mining
+While mining things haven't changed much, Khemistry adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common. The custom ore/air are not used anywhere yet, except for Kerbin/Earth ore.
