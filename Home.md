@@ -9,14 +9,14 @@ If you would like to add support for Khemistry in your mod or need help as a KSP
 Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
 ## Resources
-Khemistry thousands, of resources. Navigating through all of these is pretty hard, so here is a cheat sheet:
+Khemistry has thousands of resources. Navigating through all of these is pretty hard, so here is a cheat sheet:
 
 ### Alloys
 Alloys have the following format:
 
 `name` (`main metal`)
 
-If you are looking for an alloy made using mainly a specific metal, see what is in parenthesis. The copper alloys could be both normal copper, bronze, and brass, however sometimes that is actually in the name! (for example, White Bronze) The alloys' abbreviations only contain their name, so always check the full name for more information.
+If you are looking for an alloy made using mainly a specific metal, see what is in parenthesis. The copper alloys could be either copper alloys, bronze, and brass, however sometimes that is actually in the name! (for example, White Bronze) The alloys' abbreviations only contain their name, so always check the full name for more information.
 
 ### HEAFs
 High-entropy Alloy Films, or HEAFs for short, are a special subtype of another type of alloy, HEA, or High-entropy Alloy. These are made up from multiple specific elements and are quite complicated to create. HEAFs' names have the following format:
@@ -61,4 +61,4 @@ Khemistry introduces very complicated oil refining processes, shown in the diagr
 <img width="1028" alt="Oil diagram" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/RefineryFlow.png/500px-RefineryFlow.png"/>
 
 ## Ores & Mining
-While mining things haven't changed much, Khemistry adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common. The custom ore/air are not used anywhere yet, except for Kerbin/Earth ore.
+While mining things haven't changed much, Khemistry adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common.
