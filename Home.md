@@ -3,13 +3,13 @@
 
 Khemistry is a mod that adds extensive chemistry to KSP by adding every single chemical and other complicated resources, making the game more realistic.
 
-If you would like to add support for Khemistry in your mod or need help as a KSP modder interacting with Khemistry, [https://github.com/Chitak985/khemistry/wiki/Khemistry-for-modders](go here).
+If you would like to add support for Khemistry in your mod or need help as a KSP modder interacting with Khemistry, [go here](https://github.com/Chitak985/khemistry/wiki/Khemistry-for-modders).
 
 ## Mod Support
 Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
 ## Processing
-There are various processing chains in Khemistry, you can see all of them [https://github.com/Chitak985/khemistry/wiki/Processing-Lines](here).
+There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
 
 ## Resources
 Khemistry has thousands of resources. Navigating through all of these is pretty hard, so here is a cheat sheet:
