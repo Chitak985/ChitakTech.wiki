@@ -1,5 +1,5 @@
 <h1>Khemistry for modders</h1>
-The mod patches many things using the <code>:FINAL</code> order attribute in ModuleManager. This means that Khemistry patches are nearly impossible to revert as they overwrite everything they come across either way. If you still want to modify it in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering..
+The mod patches many things using the <code>:FINAL</code> patch order in ModuleManager. This means that Khemistry patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
 
 ## Mod Support:
 For mods whose author did not reach out for me to add support for their mod yet I see it as something that should have it, I add all of the patches and resources in my mod. For those who did, however, or asked me to, this is ideally what I'd want to do:
@@ -12,5 +12,13 @@ For mods whose author did not reach out for me to add support for their mod yet 
 - Any body-specific parts should be in the mod being supported.
   - These aren't common, but having parts for completely different mods that only have one purpose just clutter Khemistry's Part folder is quite annoying. Obviously any parts for new kinds of recipes that are required by a mod will be in Khemistry and will always show up, even if that mod isn't installed.
 
+If you want to add mod support to my mod yourself, you can commit whatever is needed or pull request from a fork if you don’t have push access.
+
 ## Resources:
-All Khemistry resources have a `density` of 0.001 to make each unit be equal to one kilogram. They also all have a `volume` of 1 to easier assign a specific amount of resources to tanks.
+Most Khemistry resources have a `density` of 0.001 to make each unit be equal to one kilogram. They also often have a `volume` of 1 to easier assign a specific amount of resources to tanks.
+
+## Khemistry Resource Library
+The Resource Library loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
+
+## Khemistry Part Modules
+Khemistry has many part modules and they all have a large comment above their class in the source. These often describe how to use them in configs and what exactly they do. You can see the source in the Source folder of the main repo folder.
