@@ -21,4 +21,24 @@ Most Khemistry resources have a `density` of 0.001 to make each unit be equal to
 The Resource Library loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
 ## Khemistry Part Modules
-Khemistry has many part modules and they all have a large comment above their class in the source. These often describe how to use them in configs and what exactly they do. You can see the source in the Source folder of the main repo folder.
+Khemistry has many part modules and they all have a large comment above their class in the source. These often describe how to use them in configs and what exactly they do. You can see the source in the Source folder of the main repo folder. I'll still explain some below:
+
+### KhemistryFluidCell
+Used to create a part that can carry specific resources. Should only be used for EVA-related items.
+
+- `ResourceMaxAmount`, default 100.0: Maximum amount of resources in `volume` units the cell can carry.
+- `TransferDistance`, default 10.0: Maximum distance in meters from the kerbal the cell can transfer resources to.
+- `ALLOWED_RESOURCES`: A node with all of the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Not setting this will make the part carry anything.
+
+### KhemistryEVAFluidCellHandler
+This should not be used in any way, because Khemistry automatically applies it to kerbals as a patch. It is used to make kerbals capable of interacting with KhemistryFluidCell parts stored in their inventory. Has no values
+
+### KhemistryDegradingBattery
+A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
+
+- todo
+
+### KhemistryAdvancedStorage
+A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. WARNING: Will void things if they are not allowed to come in/out.
+
+- todo
