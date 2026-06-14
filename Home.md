@@ -8,8 +8,8 @@ If you would like to add support for Khemistry in your mod or need help as a KSP
 ## Mod Support
 Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
-## Parts
-Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. Such parts will void any resources that come in unless the storage is turned on, so be careful. The ones that can store different resources but not in a shared volume will void any resource other than the currently selected, so you should click the green arrow next to the unselected resources to prevent other parts from trying to fill them. Some parts use B9 part switch storage and it works perfectly fine without any voiding or other problems.
+## Storage
+Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. Such parts will void any resources that come in unless the storage is turned on, so be careful. The ones that can store different resources but not in a shared volume will void any resource other than the currently selected, so you should click the green arrow next to the unselected resources to prevent other parts from trying to fill them. Some parts use B9 part switch storage or stock resource storage and it works perfectly fine without any voiding or other problems.
 
 ## EVA
 The kerbal can now do much more things on EVA, such as storing and moving resources around, doing some recipes, and mining.
@@ -17,10 +17,21 @@ The kerbal can now do much more things on EVA, such as storing and moving resour
 ### Fluid Cells
 Fluid cells, a reference to the GregTech and IC2 fluid cells, are EVA items that can take resources out of parts and put them into others. They have a limited operation range, however they work between vessels and can store things indefinitely unless they are a degrading battery or have decaying resources. (uranium) A kerbal also has a built in Suit Cell, Cell 0, that holds ingredients and results of EVA converters.
 
-**WARNING:** All fluid cells on a kerbal, be it in its inventory or the suit cell, will be voided if the kerbal boards something or the fluid cells are taken out of its inventory in any way. (does not apply to the suit cell) Make sure to unload them before doing any of these things or you will lose the resources stored.
+**WARNING:** All fluid cells on a kerbal, be it in its inventory or the suit cell, will have their comtents voided if the kerbal boards something or the fluid cells are taken out of its inventory in any way. (does not apply to the suit cell) Make sure to unload them before doing any of these things or you will lose the resources stored.
+
+### Handheld Converters
+There are some cargo parts that a kerbal can hold and use them to convert things from one to another. They will have red text in their description containing “handheld” and often “operated manually” if it will require you to manually click a button to do each one second cycle. Such parts will also hold resources to convert from and to, acting like fluid cells with a limited number of allowed resources and very small capacity. Like normal fluid cells, their contents will be voided if they are taken out of a kerbal’s inventory or the kerbal boards something.
+
+### Suit Converters
+While called “Suit” converters, they aren’t always embedded into the suit. Some of these converters can include mining ore out of a deposit, collecting sand, and sorting rocks. These converters do not have any inventory of their own and will exclusively use the suit cell for inputs and outputs.
 
 ## Processing
 There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
+
+## Converters
+Converters in Khemistry are not just special parts that require cooling. They can be found literally anywhere: on your kerbal, in their inventory, on a fusion reactor, pod... Most are normal stock or SystemHeat converters that are as simple as pressing a button to start the converter or stop it. However, there are also KhemistryAdvancedISRU converters.
+
+Such converters may require charging before startup, have a specific planet/biome/altitude/situation they work at, or only work when near a deposit. (often used in miners) They can also have a powerfail resource, such as a type of energy, that will void the current cycle’s results, stop the converter, and may even cause problems such as requiring maintenance by an Engineer kerbal on EVA or outright exploding. Some of these could be used from EVA, or even required to be used from EVA, such as a manual furnace. Finally, the converter may be manual (press a button to run a cycle) or be in a converter group where only one can run at a time.
 
 ## Resources
 Khemistry has thousands of resources. You can use the blue button on the toolbar to open a Resource Dictionary to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
@@ -66,8 +77,8 @@ A type of Natural Resources, these chemically complicated compounds are concentr
 ### Procedural Ore/Air Types
 Generated for each celestial body, these all have the same display name due to some KSP shenanigans. You can look at their abbreviation (used in resource gauges) to see what body the ore/air belongs to.
 
-### Periodic Table Resources
-These resources can be found on the periodic table and their name always says "(Element)" at the end. They are rarely found naturally but can be extracted from compounds through intensive sorting and reactions.
+### Elementally Pure Resources
+These resources can be found on the periodic table and their name always says "(Elementally Pure)" at the end. These are nearly impossible to obtain and have a limited amount of uses, being the purest possible substances. Some, such as Uranium, would decay and instantly lose their purity, so there are Metastable versions that will never decay.
 
 ## Oil Processing
 Khemistry introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
@@ -76,3 +87,6 @@ Khemistry introduces very complicated oil refining processes, shown in the diagr
 
 ## Ores & Mining
 While mining things haven't changed much, Khemistry adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common.
+
+### Deposits
+One thing that did change are deposits. Some things can only be found in an underground or above ground deposit, that is generated randomly for each save. They usually have specific biomes they are able to spawn in and have converters that can mine them.
