@@ -12,7 +12,12 @@ Khemistry supports many mods, however it may also support multiple versions. You
 Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. Such parts will void any resources that come in unless the storage is turned on, so be careful. The ones that can store different resources but not in a shared volume will void any resource other than the currently selected, so you should click the green arrow next to the unselected resources to prevent other parts from trying to fill them. Some parts use B9 part switch storage and it works perfectly fine without any voiding or other problems.
 
 ## EVA
-The kerbal can now do much more things on EVA, such as storing and moving resources around, doing some recipes, and mining. (todo)
+The kerbal can now do much more things on EVA, such as storing and moving resources around, doing some recipes, and mining.
+
+### Fluid Cells
+Fluid cells, a reference to the GregTech and IC2 fluid cells, are EVA items that can take resources out of parts and put them into others. They have a limited operation range, however they work between vessels and can store things indefinitely unless they are a degrading battery or have decaying resources. (uranium) A kerbal also has a built in Suit Cell, Cell 0, that holds ingredients and results of EVA converters.
+
+**WARNING:** All fluid cells on a kerbal, be it in its inventory or the suit cell, will be voided if the kerbal boards something or the fluid cells are taken out of its inventory in any way. (does not apply to the suit cell) Make sure to unload them before doing any of these things or you will lose the resources stored.
 
 ## Processing
 There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
