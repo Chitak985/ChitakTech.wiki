@@ -8,11 +8,17 @@ If you would like to add support for Khemistry in your mod or need help as a KSP
 ## Mod Support
 Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
+## Parts
+Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. Such parts will void any resources that come in unless the storage is turned on, so be careful. The ones that can store different resources but not in a shared volume will void any resource other than the currently selected, so you should click the green arrow next to the unselected resources to prevent other parts from trying to fill them. Some parts use B9 part switch storage and it works perfectly fine without any voiding or other problems.
+
+## EVA
+The kerbal can now do much more things on EVA, such as storing and moving resources around, doing some recipes, and mining. (todo)
+
 ## Processing
 There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
 
 ## Resources
-Khemistry has thousands of resources. Navigating through all of these is pretty hard, so here is a cheat sheet:
+Khemistry has thousands of resources. You can use the blue button on the toolbar to open a Resource Dictionary to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
 
 ### Alloys
 Alloys have the following format:
@@ -52,11 +58,11 @@ Natural Resources are found in the universe around you and are... natural. They 
 ### Ore Resources
 A type of Natural Resources, these chemically complicated compounds are concentrated with a specific compound and are mixed with a lot of other things. They could be considered mixtures and are the main way of getting a specific metal.
 
+### Procedural Ore/Air Types
+Generated for each celestial body, these all have the same display name due to some KSP shenanigans. You can look at their abbreviation (used in resource gauges) to see what body the ore/air belongs to.
+
 ### Periodic Table Resources
 These resources can be found on the periodic table and their name always says "(Element)" at the end. They are rarely found naturally but can be extracted from compounds through intensive sorting and reactions.
-
-### Powder Resources
-Powder Resources are compounds that were ground down into powder to be used in something. They always have "Powder" in their name.
 
 ## Oil Processing
 Khemistry introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
