@@ -25,6 +25,12 @@ There are some cargo parts that a kerbal can hold and use them to convert things
 ### Suit Converters
 While called “Suit” converters, they aren’t always embedded into the suit. Some of these converters can include mining ore out of a deposit, collecting sand, and sorting rocks. These converters do not have any inventory of their own and will exclusively use the suit cell for inputs and outputs.
 
+## Power
+Making power is essential in Khemistry, whether you're making steam for some stamp mills or MAX energy for a planetary miner beam, you will always need it. Pretty much every part that consumes energy to do things will have a buffer to run for 1 second (gregtech reference lol), however this doesn't apply to machines that require charging. You can also use transformers to step up or down voltages to provide power for machines easier, because a lot of machines use hundreds or even thousands of amps per second and you would usually keep them for a later tier and step down the power from a higher voltage.
+
+### Power for New Machines
+When you just acquired a Crude Circuit of the next tier, you may realize that you do not yet have Power Circuits for easy power and transformers. The only way to solve this is to build primitive power generators to get your first Basic and Power Circuits to unlock transformers and other power methods, however use the simple power generators as briefly as possible as they are very inefficient and overall bad.
+
 ## Processing
 There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
 
