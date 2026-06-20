@@ -41,6 +41,21 @@ Like KShared but loads all deposit definitions and other data that can be only a
 ### KShared
 Used for many GUI windows and has the list of deposits, list of recipes, the System.Random class, logger functions, and various static functions to help throughout the code.
 
+### KhemistryResourceInfo
+A class that stores information about a resource for KEI. Only has variables.
+
+### KhemistryRecipeIO
+Consists of just two variables, resourceName and ratio. Used for inputs and outputs of a recipe in KEI.
+
+### KhemistryRecipeInfo
+Stores information about a recipe for KEI. Only has variables.
+
+### KhemistryLibraryLoader
+Loads every recipe and resource in the game when in the main menu. These are then used by the KEI.
+
+### KhemistryLibraryGUI
+The KEI window that shows up when clicking a button on the toolbar. Shows resources, recipes, and a bunch of data about them.
+
 ## Khemistry Part Modules
 Khemistry has many part modules and they all have a large comment above their class in the source. These often describe how to use them in configs and what exactly they do. If there isn't, look at the notes at the top of the source file. You can see the source in the Source folder of the main repo folder. I'll still explain some below:
 
@@ -56,10 +71,23 @@ A battery that degrades over time and reduces its maximum capacity to 0. Can wor
 
 **WARNING**: This module may get replaced by KhemistryAdvancedStorage when it will have the same capabilities.
 
-### KhemistryEVAFluidCellHandler
-This should not be used in any way, because Khemistry automatically applies it to kerbals as a patch. It is used to make kerbals capable of interacting with KhemistryFluidCell parts stored in their inventory. Has no values
-
 ### KhemistryAdvancedStorage
 A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. WARNING: Will void things if they are not allowed to come in/out.
 
-- todo
+### KhemistryAdvancedISRUBase
+The base class for many AdvancedISRU types, it holds various variables and methods used in all of them. While it is a PartModule and can be used in a part, doing so will cause problems and it won’t do much.
+
+### KhemistryAdvancedISRU
+An advanced ISRU module for use on normal parts like the stock/SystemHeat ISRU module. Is highly configurable and has lots of parameters.
+
+### KhemistryAdvancedRecipeISRU
+KhemistryAdvancedISRU but uses recipes loaded from KHEMISTRY_RECIPE definitions. Each recipe has almost all of the parameters of a normal AdvancedISRU and these are swapped around based on whichever is currently running. The main module can also override those if needed. The recipe group is the same for all of the recipes, the charging cost is shared, and there are conditions that can be configured to only select specific recipes.
+
+### KhemistryEVAAdvancedISRU
+KhemistryAdvancedISRU but for inventory parts or to be placed on the kerbal itself. It is recommended to use the Combined version for inventory parts as it makes it possible for the converter to store resources to use as well.
+
+### KhemistryKerbal
+Automatically added to a kerbal in StockPatches.cfg, it handles a lot of kerbal-related logic like fluid cells and EVA converters. Also allows to configure the fluid cells on the kerbal.
+
+### KhemistryEVACombinedProcessor
+KhemistryEVAAdvancedISRU but also has a fluid cell to store resources to use for converting.
