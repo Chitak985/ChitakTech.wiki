@@ -4,7 +4,7 @@ The mod patches many things using the <code>:FINAL</code> patch order in ModuleM
 ## Mod Support:
 For mods whose author did not reach out for me to add support for their mod yet I see it as something that should have it, I add all of the patches and resources in my mod. For those who did, however, or asked me to, this is ideally what I'd want to do:
 - All resources should be inside Khemistry.
-  - Pretty much anything may be reused between mods, all resources should be inside Khemistry.
+  - Pretty much anything may be reused between mods so all resources should be inside Khemistry. This avoids having to define them twice and have recipe conflicts.
 - All "non-procedural procedural" resources, like KerbinOilsands or similar, will need to be inside the mod being supported.
   - They are so specific they are locked to a singular celestial body, they won't be needed if that body isn't present. This also reduces clutter quite a lot.
 - All processing recipes should be inside Khemistry.
