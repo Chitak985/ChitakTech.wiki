@@ -1,13 +1,16 @@
 # Processing Lines
-Khemistry is a complicated mod, so it has a lot of complicated processing lines that you must understand and be able to build. Examples of some are below:
+Khemistry is a complicated mod and has a lot of complicated processing lines that you must understand and be able to build. While some of these are optional and are just different ways to get the same resource, most are required to progress through the game. Here is every single processing line currently in the mod:
 
-## The Glacial Sulfide Line
-The second processing line you are able to do is the Glacial Sulfide Line, once you obtain a magnetic separation kit. This lets you get nickel as part of an Iron-Nickel-Copper alloy to use in Crude ULV Circuits. You can get Glacial Sulfide Ore from glaical sulfide deposits in Kerbin's Tundra and mine them using your Kerbal. Here's the processing line:
+## Laterite Line
+Laterite is an ore found in the Grasslands on Kerbin and allows you to obtain Bloom Iron, an important construction material in the early game.
+
+## Glacial Sulfide Line
+This processing line is unlocked after obtaining means of magnetic separation and lets you get nickel as part of an Iron-Nickel-Copper alloy to use in Crude ULV Circuits. You can get Glacial Sulfide Ore from glaical sulfide deposits in Kerbin's Tundra and mine them using your Kerbal. Here's the processing line:
 
 ```
 [GSOre] -> Sorting -> [GSWaste1] + [GSSortedOre]
 [GSSortedOre] -> Crushing -> [GSCrushedOre]
-[GSCrushedOre] -> Weight Separator -> [GSWaste1] + [GSConcentrate]
+[GSCrushedOre] -> Weight Separator -> [GSWaste2] + [GSConcentrate]
 [GSConcentrate] -> Simple Magnetic Separator -> [GSNMConcentrate] + [GSMConcentrate]
 [GSMConcentrate] -> Roast Furnace -> [RoastedFeNiCu]
 [RoastedFeNiCu] -> Blast Furnace -> [FeNiCuSlag] + [FeNiCu_700_200_100]
@@ -29,10 +32,10 @@ This processing line is similar to the Glacial Sulfide Line, however you need to
 [RoastedFeNiCu2] -> Blast Furnace -> [FeNiCuSlag2] + [FeNiCu_644_228_128]
 ```
 
-It is very similar to the Glacial Sulfide Line but instead requires you to crush the ore twice instead of sorting it and crushing. You can also refine the output, however only 19 times as it has the same contents as FeNiCu_700_200_100 refined once.
+It is very similar to the Glacial Sulfide Line but instead requires you to crush the ore twice instead of sorting it and crushing. You can also refine the output, however only 19 times as it has the same properties as FeNiCu_700_200_100 refined once.
 
 ## The Sandline
-The sand processing line, or the Sandline, converts Kerbin/Earth sand into various useful materials. You can get lots of quartz/silicon for solar panels and glass, and a bunch of other materials like Magnetite, Ilmenite, Feldspar, Mica, and more! The latter are obtained in much smaller quantities and are more byproducts rather than the main output. The only things this processing line takes in are Sand, Carbon Monoxide, and some acids. Here is the line itself:
+The sand processing line, or the Sandline, converts Kerbin/Earth sand into various useful materials. This line can be used to obtain high-purity glass and silicon and is expanded as you progress. You can get lots of quartz/silicon for solar panels and glass, and a bunch of other materials like Magnetite, Ilmenite, Feldspar, Mica, and more! The latter are obtained in much smaller quantities and are more byproducts rather than the main output. The only things this processing line takes in are Sand, Carbon Monoxide, and some acids. Here is the line itself:
 
 ```
 [Sand] -> Simple Magnetic Separator -> [Non-Magnetic Sand] + [Magnetic Sand]
