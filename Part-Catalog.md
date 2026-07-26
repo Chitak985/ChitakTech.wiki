@@ -290,3 +290,7 @@ Primary engineering focus:
 
 END SPECIFICATION
 ```
+
+### Primitive Bloomery (PrimitiveBloomery)
+
+- Copy of the Fuselage, it is a cylinder with diameter 0.625 meters and 1 meter tall.
