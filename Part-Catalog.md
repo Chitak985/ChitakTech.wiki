@@ -294,3 +294,9 @@ END SPECIFICATION
 ### Primitive Bloomery (PrimitiveBloomery)
 
 - Copy of the Fuselage, it is a cylinder with diameter 0.625 meters and 1 meter tall.
+
+## Weight Separators
+
+### Probodobodyne RoveWeight (probeRoverBodyWS)
+
+- Exact copy of the Probodyne Rovemate rover probe core, it is a cube that is 1.01351 x 1.48203 x 0.448226 meter box.
