@@ -5,11 +5,20 @@ Khemistry is a mod that adds extensive chemistry to KSP by adding every single c
 
 If you would like to add support for Khemistry in your mod or need help as a KSP modder interacting with Khemistry, [go here](https://github.com/Chitak985/khemistry/wiki/Khemistry-for-modders).
 
+If you want to look through the current part list, use the configs in Khemistry/Parts and the [Part Catalog](https://github.com/Chitak985/khemistry/wiki/Part-Catalog).
+
 ## Mod Support
 Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
 ## Storage
 Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. Such parts will void any resources that come in unless the storage is turned on, so be careful. The ones that can store different resources but not in a shared volume will void any resource other than the currently selected, so you should click the green arrow next to the unselected resources to prevent other parts from trying to fill them. Some parts use B9 part switch storage or stock resource storage and it works perfectly fine without any voiding or other problems.
+
+## Materials
+Materials are the main way Khemistry tracks properties of complicated resources. They have an entire resource system dedicated to producing and storing them, so they won’t work with stock resources or unsupported mods.
+
+They can have shapes, sizes, and internal parameters that make them different from other material instances. If you have KhemistryConstructionOverhaul installed, they are almost always used in construction.
+
+Some parts can output materials with configurable size, shape, and parameters to be able to match the specific requirements the mod sometimes requests. Note that these adjustments usually change the inputs and byproduct outputs of the converter.
 
 ## EVA
 The kerbal can now do much more things on EVA, such as storing and moving resources around, doing some recipes, and mining.
@@ -24,6 +33,13 @@ There are some cargo parts that a kerbal can hold and use them to convert things
 
 ### Suit Converters
 While called “Suit” converters, they aren’t always embedded into the suit. Some of these converters can include mining ore out of a deposit, collecting sand, and sorting rocks. These converters do not have any inventory of their own and will exclusively use the suit cell for inputs and outputs.
+
+### Occupation
+All converter parts that are operated manually can be automated with an EVA kerbal. Just press “Enable Automatic Occupation” and make sure it is also enabled on the kerbal. The kerbal that is within range of the converter will begin working, automatically operating the converter at the maximum possible efficiency. This will make the kerbal unable to move, so to leave you need to first turn off automatic occupation on the kerbal and press “Leave Occupation”. The converter will stop, but any kerbal that ends up in its range with automatic occupation will immediately take the job and start the converter.
+
+Unless you need the converter to run a precise number of cycles, this should be the main way to operate a manual converter. Without this, operating a bloomery before steam or water power is impossible because it takes excruciatingly long to produce anything and requires multiple manual machines working at the same time. (the bloomery itself and manual bellows)
+
+The kerbal will continue operating the machine even if you switch away from them, but like with automatic machines, unloading them will pause everything temporarily.
 
 ## Power
 Making power is essential in Khemistry, whether you're making steam for some stamp mills or MAX energy for a planetary miner beam, you will always need it. Pretty much every part that consumes energy to do things will have a buffer to run for 1 second (gregtech reference lol), however this doesn't apply to machines that require charging. You can also use transformers to step up or down voltages to provide power for machines easier, because a lot of machines use hundreds or even thousands of amps per second and you would usually keep them for a later tier and step down the power from a higher voltage.
