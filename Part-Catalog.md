@@ -295,6 +295,16 @@ END SPECIFICATION
 
 - Copy of the Fuselage, it is a cylinder with diameter 0.625 meters and 1 meter tall.
 
+## Mixers
+
+### Octagonal Strut with a Mixer (strutOctoMixer)
+- 34.4 liters mixing volume.
+- Mixing chamber: Cylinder, 0.5 m diameter × 0.175276 m tall.
+- Two hollow side supports 0.3 × 0.3 × 0.075 m segments for wiring, pumps, and electronics.
+- Primary construction materials: 316L stainless steel, PTFE lining, Hastelloy C-276, high-alumina ceramic, Titanium Grade 5, Inconel 625, and other corrosion-resistant materials.
+- Material cost totaling about 170 kg, with 316L stainless steel forming the main shell, PTFE protecting the acid-contact surfaces, and Hastelloy, ceramics, and superalloys used only where necessary.
+- Closer to an inline static/dynamic chemical mixer with an integrated pump than a miniature stirred tank. That distinction matters because a 34-liter chamber can support a high continuous flow if the residence time is short.
+
 ## Weight Separators
 
 ### Probodobodyne RoveWeight (probeRoverBodyWS)
