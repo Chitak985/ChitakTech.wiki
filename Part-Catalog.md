@@ -305,6 +305,19 @@ END SPECIFICATION
 - Material cost totaling about 170 kg, with 316L stainless steel forming the main shell, PTFE protecting the acid-contact surfaces, and Hastelloy, ceramics, and superalloys used only where necessary.
 - Closer to an inline static/dynamic chemical mixer with an integrated pump than a miniature stirred tank. That distinction matters because a 34-liter chamber can support a high continuous flow if the residence time is short.
 
+### Industrial Mixer (IndustrialMixer)
+- The main cylinder is 10.5 meters in diameter and 20.4627 meters high. It has an oblate cylinder that is hollow inside and makes the main cylinder have more mixing volume. The oblate cylinder is in the center of the cylinder and it is 14.2182 meters at its widest point, 10 meters at its least widest point, and it is 8.13105 meters tall. The structure also has an ico sphere for electronics and similar things located on the side, it is about 7.48 meters in diameter and is mostly outside the main cylinder. The structure also has two beams on opposite sides and outside, being 9.13633 meters long, with the bases being 3.36438 meters by 2.1 meters. These beams are completely outside the structure and while they do touch it, they and the main structure lose barely any volume.
+- 2200 m3 effective mixing volume
+
+## Settling Tanks
+
+### Small Automated Decanter Settling Tank (SmallAutoSettlingTank)
+
+- Copy of the Fuselage, it is a cylinder with diameter 0.625 meters and 1 meter tall.
+- Stainless Steel housing
+- Stainless Mesh used in the process
+- 307 liters internal volume
+
 ## Weight Separators
 
 ### Probodobodyne RoveWeight (probeRoverBodyWS)
