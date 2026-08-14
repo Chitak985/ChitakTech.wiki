@@ -35,22 +35,99 @@ This processing line is similar to the Glacial Sulfide Line, however you need to
 It is very similar to the Glacial Sulfide Line but instead requires you to crush the ore twice instead of sorting it and crushing. You can also refine the output, however only 19 times as it has the same properties as FeNiCu_700_200_100 refined once.
 
 ## The Sandline
-The sand processing line, or the Sandline, converts Kerbin/Earth sand into various useful materials. This line can be used to obtain high-purity glass and silicon and is expanded as you progress. You can get lots of quartz/silicon for solar panels and glass, and a bunch of other materials like Magnetite, Ilmenite, Feldspar, Mica, and more! The latter are obtained in much smaller quantities and are more byproducts rather than the main output. The only things this processing line takes in are Sand, Carbon Monoxide, and some acids. Here is the line itself:
+The sand processing line, or the Sandline, converts Kerbin/Earth sand into various useful materials. This line can be used to obtain high-purity glass and silicon and is expanded as you progress. You can get lots of quartz/silicon for solar panels and glass, and a bunch of other materials like Magnetite, Ilmenite, Feldspar, Mica, and more! The latter are obtained in much smaller quantities and are more byproducts rather than the main output.
 
+### Full Processing Line
 ```
-[Sand] -> Simple Magnetic Separator -> [Non-Magnetic Sand] + [Magnetic Sand]
-[Magnetic Sand] -> Precise Magnetic Separator -> [75% pure Magnetite] + [Non-Magnetite Magnetic Sand]
-[Non-Magnetite Magnetic Sand] -> Precise Magnetic Separator -> [65% pure Ilmenite] + [55% pure Hematite]
-[55% pure Hematite] + [Carbon Monoxide] -> 800 C furnace -> [800 C 75% pure Magnetite] + [Carbon Dioxide]
-[800 C 75% pure Magnetite] -> Passive Cooler -> [75% pure Magnetite]
-[Non-Magnetic Sand] -> Weight Separator -> [Light Sand] + [Heavy Sand]
-[Heavy Sand] -> Electrostatic Separator -> [Zircon-rich Sand] + [Rutile-rich Sand] + [Mixed Middlings Sand]
-[Light Sand] -> Electrostatic Separator -> [Quartz-rich Sand] + [Feldspar-rich Sand] + [Mica-rich Sand]
-[Quartz-rich Sand] -> Multi-Stage Electrostatic Separator -> [90% pure Feldspar] + [90% pure Mica] + [97% pure Quartz] + [Residue 1]
-[Residue 1] -> Miller -> [Milled Residue 1].
-[Milled Residue 1] -> Multi-Stage Electrostatic Separator -> [90% pure Feldspar] + [90% pure Mica] + [97% pure Quartz] + [Residue 1]
-[97% pure Quartz] -> Dual-Impeller Attrition Scrubber -> [98% pure Quartz].
-[98% pure Quartz] + [HCl+H2SO4 Leaching Mixture] -> Acid Washer -> [HCl+H2SO4 Leaching Mixture](less) + [99.5% pure Quartz]
-[99.5% pure Quartz] -> 1000 C Furnace -> [1000 C 99.9% pure Quartz]
-[1000 C 99.9% pure Quartz] -> Passive Cooler -> [99.9% pure Quartz]
+- Sand -> [Screening] -> Screened Sand
+- Screened Sand + Water -> [Washing] -> Screened Sand Contaminated Washwater + Purified Sand Slurry
+- Purified Sand Slurry -> [Attrition Scrubbing] -> Scrubbed Sand Slurry
+- Scrubbed Sand Slurry -> [Hydrocyclone] -> Scrubbed Sand Fine Slimes + Scrubbed Classified Sand Slurry
+- Scrubbed Classified Sand Slurry -> [Gravity Separator] -> Light-fraction of Sand 1 + Heavy fraction of Sand 1
+
+- Heavy fraction of Sand 1 -> [Magnetic Separator] -> Magnetite-rich Heavy fraction of Sand 1 + Sand 2
+- Sand 2 -> [High-Intensity Magnetic Separator] -> Ilmenite-rich Sand 2 + Sand 3
+- Sand 3 -> [Drying] -> Dried Sand 3
+- Dried Sand 3 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Sand 3 Electrostatic Middlings
+
+- Light-fraction of Sand 1 -> [Attrition Scrubbing] -> Scrubbed Light-fraction of Sand 1
+- Scrubbed Light-fraction of Sand 1 -> [High-Intensity Magnetic Separator] -> Scrubbed Light-fraction of Sand 1 Magnetic Impurities + Sand 11
+- Sand 11 + Water -> [Flotation] -> Mica-rich Sand 11 Froth + Sand 12 Slurry
+- Sand 12 Slurry -> [Flotation] -> Feldspar-rich Sand 12 Froth + Sand 13 Slurry
+- Sand 13 Slurry -> [Centrifuge] -> Sand 13 Process Water + Sand 14 Slurry
+- Sand 14 Slurry + Water -> [Washing] -> Sand 4 Contaminated Washwater + Sand 4 Slurry
+- Sand 4 Slurry -> [Drying] -> Sand 4
+- Sand 4 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Sand 4-Contaminated 2:1 H2SO4-HCl Mixture + Sand 5
+- Sand 5 + Water -> [Washing] -> Sand 5 Contaminated Washwater + Sand 5 Slurry
+- Sand 5 Slurry -> [Drying] -> Purified Sand 5
+- Purified Sand 5 -> [1000C Heat] -> 1000C Heated Purified Sand 5
+- 1000C Heated Purified Sand 5 + Water -> [Thermal Quencher] -> Sand 6 + Sand 6-Contaminated Quench Water
+- Sand 6 -> [Miller] -> Milled Sand 6
+- Milled Sand 6 + Water -> [Mixer] -> Milled Sand 6 Slurry
+- Milled Sand 6 Slurry -> [Hydrocyclone] -> Milled Sand 6 Fine Slimes + Sand 7
+- Sand 7 -> [High-Intensity Magnetic Separator] -> Sand 7 Magnetic Impurities + Sand 8
+
+- Sand 8 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Acidic Sand 8
+- Acidic Sand 8 -> [Centrifuge] -> Sand 8-Contaminated 2:1 H2SO4-HCl Mixture + Acidic-Wet Sand 9
+- Acidic-Wet Sand 9 + Deionized Water -> [Washing] -> Purified Acidic-Wet Sand 9
+- Purified Acidic-Wet Sand 9 -> [Centrifuge] -> Sand 9 Contaminated Acidic Washwater + Sand 9 Slurry
+- Sand 9 Slurry -> [Dryer] -> Sand 9
+OR
+- Sand 8 + HF acid -> [Acid Leaching] -> Highly Acidic Sand 8
+- Highly Acidic Sand 8 -> [Centrifuge] -> Sand 8-Contaminated HF acid + Acidic-Wet Sand 10
+- Acidic-Wet Sand 10 + Deionized Water -> [Washing] -> Purified Acidic-Wet Sand 10
+- Purified Acidic-Wet Sand 10 -> [Centrifuge] -> Sand 10 Contaminated Acidic Washwater + Sand 10 Slurry
+- Sand 10 Slurry -> [Dryer] -> Sand 10
+```
+
+## Inputs and Outputs
+```
+- Sand
+- 2:1 H2SO4-HCl Mixture
+- HF acid
+- Water
+- Deionized Water
+
+- Screened Sand Contaminated Washwater
+- Scrubbed Sand Fine Slimes: Clay, fine minerals, and water.
+- Magnetite-rich Heavy fraction of Sand 1
+- Ilmenite-rich Sand 2
+- Rutile-rich Sand 3
+- Zircon-rich Sand 3
+- Sand 3 Electrostatic Middlings
+- Scrubbed Light-fraction of Sand 1 Magnetic Impurities
+- Mica-rich Sand 11 Froth
+- Feldspar-rich Sand 12 Froth
+- Sand 13 Process Water
+- Sand 4 Contaminated Washwater
+- Sand 4-Contaminated 2:1 H2SO4-HCl Mixture
+- Sand 5 Contaminated Washwater
+- Sand 6-Contaminated Quench Water
+- Milled Sand 6 Fine Slimes
+- Sand 7 Magnetic Impurities
+- Sand 8-Contaminated 2:1 H2SO4-HCl Mixture
+- Sand 8-Contaminated HF acid
+
+- Sand 9
+- Sand 9 Contaminated Acidic Washwater
+OR
+- Sand 10
+```
+
+## Sand Definitions
+```
+1: Scrubbed, classified, and screened sand
+2: Heavy fraction of Sand 1 with reduced Magnetite
+3: Nonmagnetic Heavy-mineral Fraction of Sand 1
+4: Purified Sand 14
+5: Sand 4 leached with 2:1 H2SO4-HCl Mixture
+6: Purified, Calcined, and Quenched Sand 5
+7: Milled and Classified Sand 6
+8: Sand 7 with reduced magnetic impurities
+9: Sand 8 leached with 2:1 H2SO4-HCl Mixture
+10: Sand 8 leached with HF acid
+11: Scrubbed Light-fraction of Sand 1 with reduced magnetic impurities
+12: Sand 11 with reduced Mica
+13: Sand 12 with reduced Feldspar
+14: Sand 13 with reduced contaminants
 ```
