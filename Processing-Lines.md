@@ -52,31 +52,31 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 
 - Light-fraction of Sand 1 -> [Attrition Scrubbing] -> Scrubbed Light-fraction of Sand 1
 - Scrubbed Light-fraction of Sand 1 -> [High-Intensity Magnetic Separator] -> Scrubbed Light-fraction of Sand 1 Magnetic Impurities + Sand 11
-- Sand 11 + Water -> [Flotation] -> Mica-rich Sand 11 Froth + Sand 12 Slurry
-- Sand 12 Slurry -> [Flotation] -> Feldspar-rich Sand 12 Froth + Sand 13 Slurry
-- Sand 13 Slurry -> [Centrifuge] -> Sand 13 Process Water + Sand 14 Slurry
-- Sand 14 Slurry + Water -> [Washing] -> Sand 4 Contaminated Washwater + Sand 4 Slurry
+- Sand 11 + Water + Mica Flotation Reagents -> [Flotation] -> Mica-rich Sand 11 Froth + Sand 12 Slurry
+- Sand 12 Slurry + Feldspar Flotation Reagents -> [Flotation] -> Feldspar-rich Sand 12 Froth + Sand 13 Slurry
+- Sand 13 Slurry -> [Centrifuge] -> Sand 13 Process Water + Contaminated Sand 4 Slurry
+- Contaminated Sand 4 Slurry + Water -> [Washing] -> Sand 4 Contaminated Washwater + Sand 4 Slurry
 - Sand 4 Slurry -> [Drying] -> Sand 4
-- Sand 4 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Sand 4-Contaminated 2:1 H2SO4-HCl Mixture + Sand 5
+- Sand 4 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Sand 4 Contaminated 2:1 H2SO4-HCl Mixture + Sand 5
 - Sand 5 + Water -> [Washing] -> Sand 5 Contaminated Washwater + Sand 5 Slurry
 - Sand 5 Slurry -> [Drying] -> Purified Sand 5
 - Purified Sand 5 -> [1000C Heat] -> 1000C Heated Purified Sand 5
-- 1000C Heated Purified Sand 5 + Water -> [Thermal Quencher] -> Sand 6 + Sand 6-Contaminated Quench Water
+- 1000C Heated Purified Sand 5 + Water -> [Thermal Quencher] -> Sand 6 + Sand 6 Contaminated Quench Water
 - Sand 6 -> [Miller] -> Milled Sand 6
 - Milled Sand 6 + Water -> [Mixer] -> Milled Sand 6 Slurry
 - Milled Sand 6 Slurry -> [Hydrocyclone] -> Milled Sand 6 Fine Slimes + Sand 7
 - Sand 7 -> [High-Intensity Magnetic Separator] -> Sand 7 Magnetic Impurities + Sand 8
 
 - Sand 8 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Acidic Sand 8
-- Acidic Sand 8 -> [Centrifuge] -> Sand 8-Contaminated 2:1 H2SO4-HCl Mixture + Acidic-Wet Sand 9
-- Acidic-Wet Sand 9 + Deionized Water -> [Washing] -> Purified Acidic-Wet Sand 9
-- Purified Acidic-Wet Sand 9 -> [Centrifuge] -> Sand 9 Contaminated Acidic Washwater + Sand 9 Slurry
+- Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated 2:1 H2SO4-HCl Mixture + Acidic-Wet Sand 9
+- Acidic-Wet Sand 9 + Deionized Water -> [Washing] -> Purified Sand 9 Wash Slurry
+- Purified Sand 9 Wash Slurry -> [Centrifuge] -> Sand 9 Contaminated Acidic Washwater + Sand 9 Slurry
 - Sand 9 Slurry -> [Dryer] -> Sand 9
 OR
 - Sand 8 + HF acid -> [Acid Leaching] -> Highly Acidic Sand 8
-- Highly Acidic Sand 8 -> [Centrifuge] -> Sand 8-Contaminated HF acid + Acidic-Wet Sand 10
-- Acidic-Wet Sand 10 + Deionized Water -> [Washing] -> Purified Acidic-Wet Sand 10
-- Purified Acidic-Wet Sand 10 -> [Centrifuge] -> Sand 10 Contaminated Acidic Washwater + Sand 10 Slurry
+- Highly Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated HF acid + Acidic-Wet Sand 10
+- Acidic-Wet Sand 10 + Deionized Water -> [Washing] -> Purified Sand 10 Wash Slurry
+- Purified Sand 10 Wash Slurry -> [Centrifuge] -> Sand 10 Contaminated Acidic Washwater + Sand 10 Slurry
 - Sand 10 Slurry -> [Dryer] -> Sand 10
 ```
 
@@ -87,9 +87,11 @@ OR
 - HF acid
 - Water
 - Deionized Water
+- Mica Flotation Reagents
+- Feldspar Flotation Reagents
 
 - Screened Sand Contaminated Washwater
-- Scrubbed Sand Fine Slimes: Clay, fine minerals, and water.
+- Scrubbed Sand Fine Slimes (clay, fine minerals, and water)
 - Magnetite-rich Heavy fraction of Sand 1
 - Ilmenite-rich Sand 2
 - Rutile-rich Sand 3
@@ -100,26 +102,27 @@ OR
 - Feldspar-rich Sand 12 Froth
 - Sand 13 Process Water
 - Sand 4 Contaminated Washwater
-- Sand 4-Contaminated 2:1 H2SO4-HCl Mixture
+- Sand 4 Contaminated 2:1 H2SO4-HCl Mixture
 - Sand 5 Contaminated Washwater
-- Sand 6-Contaminated Quench Water
+- Sand 6 Contaminated Quench Water
 - Milled Sand 6 Fine Slimes
 - Sand 7 Magnetic Impurities
-- Sand 8-Contaminated 2:1 H2SO4-HCl Mixture
-- Sand 8-Contaminated HF acid
 
+- Sand 8 Contaminated 2:1 H2SO4-HCl Mixture
 - Sand 9
 - Sand 9 Contaminated Acidic Washwater
 OR
+- Sand 8 Contaminated HF acid
 - Sand 10
+- Sand 10 Contaminated Acidic Washwater
 ```
 
 ## Sand Definitions
 ```
 1: Scrubbed, classified, and screened sand
 2: Heavy fraction of Sand 1 with reduced Magnetite
-3: Nonmagnetic Heavy-mineral Fraction of Sand 1
-4: Purified Sand 14
+3: Heavy-mineral Fraction of Sand 1 with reduced magnetic minerals
+4: Quartz-rich fraction after Mica/Feldspar removal and washing
 5: Sand 4 leached with 2:1 H2SO4-HCl Mixture
 6: Purified, Calcined, and Quenched Sand 5
 7: Milled and Classified Sand 6
@@ -129,5 +132,4 @@ OR
 11: Scrubbed Light-fraction of Sand 1 with reduced magnetic impurities
 12: Sand 11 with reduced Mica
 13: Sand 12 with reduced Feldspar
-14: Sand 13 with reduced contaminants
 ```
