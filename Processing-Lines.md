@@ -61,7 +61,8 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 - Sand 5 + Water -> [Washing] -> Sand 5 Contaminated Washwater + Sand 5 Slurry
 - Sand 5 Slurry -> [Drying] -> Purified Sand 5
 - Purified Sand 5 -> [1000C Heat] -> 1000C Heated Purified Sand 5
-- 1000C Heated Purified Sand 5 + Water -> [Thermal Quencher] -> Sand 6 + Sand 6 Contaminated Quench Water
+- 1000C Heated Purified Sand 5 + Water -> [Thermal Quencher] -> Wet Sand 6 + Sand 6 Contaminated Quench Water
+- Wet Sand 6 -> [Drying] -> Sand 6
 - Sand 6 -> [Miller] -> Milled Sand 6
 - Milled Sand 6 + Water -> [Mixer] -> Milled Sand 6 Slurry
 - Milled Sand 6 Slurry -> [Hydrocyclone] -> Milled Sand 6 Fine Slimes + Sand 7
