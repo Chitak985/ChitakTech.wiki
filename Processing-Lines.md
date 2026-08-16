@@ -53,38 +53,40 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 - Sand 3 Electrostatic Middlings -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings
 - Secondary Sand 3 Electrostatic Middlings -> [High-Intensity Magnetic Separator] -> Weakly Magnetic Sand 3 Electrostatic Middlings + Nonmagnetic Sand 3 Electrostatic Middlings
 - Weakly Magnetic Sand 3 Electrostatic Middlings -> [Controlled High-Intensity Magnetic Separator] -> More-Magnetic Sand 3 Electrostatic Middlings + Weakly Magnetic REE-Mineral Sand 3 Electrostatic Middlings
-- Weakly Magnetic REE-Mineral Sand 3 Electrostatic Middlings -> [Gravity Separator] -> Monazite-rich Sand 3 Electrostatic Middlings + Mixed Heavy-Mineral Sand 3 Electrostatic Middlings Tailings
+- Weakly Magnetic REE-Mineral Sand 3 Electrostatic Middlings -> [Gravity Separator] -> REE-Rich Heavy-Mineral Sand 3 Electrostatic Middlings + Mixed Heavy-Mineral Sand 3 Electrostatic Middlings Tailings
+- REE-Rich Heavy-Mineral Sand 3 Electrostatic Middlings + Water + Monazite Flotation Reagents -> [Flotation] -> Monazite-rich Sand 3 Electrostatic Middlings + REE-Rich Heavy-Mineral Sand 3 Electrostatic Middlings Flotation Tailings
 - Nonmagnetic Sand 3 Electrostatic Middlings -> [Size Classification] -> Sand 14 + Fine Nonmagnetic Sand 14 Residue
-- Sand 14 -> [Gravity Separation] -> Light-fraction of Sand 14 + Heavy-fraction of Sand 14
-- Heavy-fraction of Sand 14 -> [Drying] -> Dried Heavy-fraction of Sand 14
-- Dried Heavy-fraction of Sand 14 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings + Final Sand 3 Electrostatic Middlings
+- Sand 14 + Water -> [Mixer] -> Sand 14 Slurry
+- Sand 14 Slurry -> [Gravity Separation] -> Light-fraction of Sand 14 Slurry + Heavy-fraction of Sand 14 Slurry
+- Heavy-fraction of Sand 14 Slurry -> [Drying] -> Heavy-fraction of Sand 14
+- Heavy-fraction of Sand 14 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings + Final Sand 3 Electrostatic Middlings
 
 - Light-fraction of Sand 1 Slurry -> [Centrifuge] -> Light-fraction of Sand 1 + Light-fraction of Sand 1 Process Water
 - Light-fraction of Sand 1 -> [Attrition Scrubbing] -> Scrubbed Light-fraction of Sand 1
 - Scrubbed Light-fraction of Sand 1 -> [High-Intensity Magnetic Separator] -> Scrubbed Light-fraction of Sand 1 Magnetic Impurities + Sand 11
 - Sand 11 + Water + Mica Flotation Reagents -> [Flotation] -> Mica-rich Sand 11 Froth + Sand 12 Slurry
 - Sand 12 Slurry + Feldspar Flotation Reagents -> [Flotation] -> Feldspar-rich Sand 12 Froth + Sand 13 Slurry
-- Sand 13 Slurry -> [Centrifuge] -> Sand 13 Process Water + Contaminated Sand 4 Slurry
-- Contaminated Sand 4 Slurry + Water -> [Washing] -> Sand 4 Contaminated Washwater + Sand 4 Slurry
-- Sand 4 Slurry -> [Drying] -> Sand 4
-- Sand 4 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Sand 4 Contaminated 2:1 H2SO4-HCl Mixture + Sand 5
-- Sand 5 + Water -> [Washing] -> Sand 5 Contaminated Washwater + Sand 5 Slurry
-- Sand 5 Slurry -> [Drying] -> Purified Sand 5
-- Purified Sand 5 -> [1000C Heat] -> 1000C Heated Purified Sand 5
-- 1000C Heated Purified Sand 5 + Water -> [Thermal Quencher] -> Wet Sand 6 + Sand 6 Contaminated Quench Water
+- Sand 13 Slurry -> [Centrifuge] -> Sand 13 Process Water + Wet Sand 4
+- Wet Sand 4 + Water -> [Washing Centrifuge] -> Sand 4 Contaminated Washwater + Wet Washed Sand 4
+- Wet Washed Sand 4 + H2SO4-HCl Leaching Mixture 1 -> [Acid Leaching] -> Acidic Sand 4 Slurry
+- Acidic Sand 4 Slurry -> [Centrifuge] -> Sand 4 Contaminated H2SO4-HCl Leaching Mixture 1 + Acidic-Wet Sand 5
+- Acidic-Wet Sand 5 + Deionized Water -> [Washing Centrifuge] -> Sand 5 Contaminated Washwater + Wet Sand 5
+- Wet Sand 5 -> [Drying] -> Sand 5
+- Sand 5 -> [1000C Heat] -> 1000C Heated Sand 5
+- 1000C Heated Sand 5 + Deionized Water -> [Thermal Quencher] -> Wet Sand 6 + Sand 6 Contaminated Quench Water
 - Wet Sand 6 -> [Drying] -> Sand 6
 - Sand 6 -> [Miller] -> Milled Sand 6
-- Milled Sand 6 + Water -> [Mixer] -> Milled Sand 6 Slurry
+- Milled Sand 6 + Deionized Water -> [Mixer] -> Milled Sand 6 Slurry
 - Milled Sand 6 Slurry -> [Hydrocyclone] -> Milled Sand 6 Fine Slimes + Sand 7
 - Sand 7 -> [High-Intensity Magnetic Separator] -> Sand 7 Magnetic Impurities + Sand 8
 
-- Sand 8 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Acidic Sand 8
-- Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated 2:1 H2SO4-HCl Mixture + Acidic-Wet Sand 9
+- Sand 8 + H2SO4-HCl Leaching Mixture 1 -> [Acid Leaching] -> Acidic Sand 8
+- Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated H2SO4-HCl Leaching Mixture 1 + Acidic-Wet Sand 9
 - Acidic-Wet Sand 9 + Deionized Water -> [Washing Centrifuge] -> Sand 9 Contaminated Acidic Washwater + Sand 9 Slurry
 - Sand 9 Slurry -> [Dryer] -> Sand 9
 OR
-- Sand 8 + HF acid -> [Acid Leaching] -> Highly Acidic Sand 8
-- Highly Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated HF acid + Acidic-Wet Sand 10
+- Sand 8 + HF Leaching Mixture 1 -> [Acid Leaching] -> Highly Acidic Sand 8
+- Highly Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated HF Leaching Mixture 1 + Acidic-Wet Sand 10
 - Acidic-Wet Sand 10 + Deionized Water -> [Washing Centrifuge] -> Sand 10 Contaminated Acidic Washwater + Sand 10 Slurry
 - Sand 10 Slurry -> [Dryer] -> Sand 10
 ```
@@ -92,8 +94,8 @@ OR
 ## Inputs and Outputs
 ```
 - Sand
-- 2:1 H2SO4-HCl Mixture
-- HF acid
+- H2SO4-HCl Leaching Mixture 1
+- HF Leaching Mixture 1
 - Water
 - Deionized Water
 - Mica Flotation Reagents
@@ -108,9 +110,10 @@ OR
 - Rutile-rich Sand 3
 - Zircon-rich Sand 3
 - Monazite-rich Sand 3 Electrostatic Middlings
+- REE-Rich Heavy-Mineral Sand 3 Electrostatic Middlings Flotation Tailings
 - Mixed Heavy-Mineral Sand 3 Electrostatic Middlings Tailings
 - Fine Nonmagnetic Sand 14 Residue
-- Light-fraction of Sand 14
+- Light-fraction of Sand 14 Slurry
 - Final Sand 3 Electrostatic Middlings
 
 - Light-fraction of Sand 1 Process Water
@@ -119,17 +122,17 @@ OR
 - Feldspar-rich Sand 12 Froth
 - Sand 13 Process Water
 - Sand 4 Contaminated Washwater
-- Sand 4 Contaminated 2:1 H2SO4-HCl Mixture
+- Sand 4 Contaminated H2SO4-HCl Leaching Mixture 1
 - Sand 5 Contaminated Washwater
 - Sand 6 Contaminated Quench Water
 - Milled Sand 6 Fine Slimes
 - Sand 7 Magnetic Impurities
 
-- Sand 8 Contaminated 2:1 H2SO4-HCl Mixture
+- Sand 8 Contaminated H2SO4-HCl Leaching Mixture 1
 - Sand 9
 - Sand 9 Contaminated Acidic Washwater
 OR
-- Sand 8 Contaminated HF acid
+- Sand 8 Contaminated HF Leaching Mixture 1
 - Sand 10
 - Sand 10 Contaminated Acidic Washwater
 ```
