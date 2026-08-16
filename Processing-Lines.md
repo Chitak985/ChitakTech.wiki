@@ -39,16 +39,17 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 
 ### Full Processing Line
 ```
-- Sand -> [Screening] -> Screened Sand
+- Sand -> [Screening] -> Screened Sand + Sand Screening Oversize
 - Screened Sand + Water -> [Washing] -> Screened Sand Contaminated Washwater + Purified Sand Slurry
 - Purified Sand Slurry -> [Attrition Scrubbing] -> Scrubbed Sand Slurry
 - Scrubbed Sand Slurry -> [Hydrocyclone] -> Scrubbed Sand Fine Slimes + Scrubbed Classified Sand Slurry
-- Scrubbed Classified Sand Slurry -> [Gravity Separator] -> Light-fraction of Sand 1 + Heavy fraction of Sand 1
+- Scrubbed Classified Sand Slurry -> [Gravity Separator] -> Light-fraction of Sand 1 Slurry + Heavy fraction of Sand 1 Slurry
 
-- Heavy fraction of Sand 1 -> [Magnetic Separator] -> Magnetite-rich Heavy fraction of Sand 1 + Sand 2
-- Sand 2 -> [High-Intensity Magnetic Separator] -> Ilmenite-rich Sand 2 + Sand 3
-- Sand 3 -> [Drying] -> Dried Sand 3
-- Dried Sand 3 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Sand 3 Electrostatic Middlings
+- Heavy fraction of Sand 1 Slurry -> [Wet Magnetic Separator] -> Magnetite-rich Heavy fraction of Sand 1 Slurry + Sand 2 Slurry
+- Sand 2 Slurry -> [Wet High-Intensity Magnetic Separator] -> Ilmenite-rich Sand 2 Slurry + Sand 3 Slurry
+- Sand 3 Slurry -> [Centrifuge] -> Wet Sand 3 + Sand 3 Process Water
+- Wet Sand 3 -> [Drying] -> Sand 3
+- Sand 3 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Sand 3 Electrostatic Middlings
 - Sand 3 Electrostatic Middlings -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings
 - Secondary Sand 3 Electrostatic Middlings -> [High-Intensity Magnetic Separator] -> Weakly Magnetic Sand 3 Electrostatic Middlings + Nonmagnetic Sand 3 Electrostatic Middlings
 - Weakly Magnetic Sand 3 Electrostatic Middlings -> [Controlled High-Intensity Magnetic Separator] -> More-Magnetic Sand 3 Electrostatic Middlings + Weakly Magnetic REE-Mineral Sand 3 Electrostatic Middlings
@@ -56,8 +57,9 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 - Nonmagnetic Sand 3 Electrostatic Middlings -> [Size Classification] -> Sand 14 + Fine Nonmagnetic Sand 14 Residue
 - Sand 14 -> [Gravity Separation] -> Light-fraction of Sand 14 + Heavy-fraction of Sand 14
 - Heavy-fraction of Sand 14 -> [Drying] -> Dried Heavy-fraction of Sand 14
-- Dried Heavy-fraction of Sand 14 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings
+- Dried Heavy-fraction of Sand 14 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings + Final Sand 3 Electrostatic Middlings
 
+- Light-fraction of Sand 1 Slurry -> [Centrifuge] -> Light-fraction of Sand 1 + Light-fraction of Sand 1 Process Water
 - Light-fraction of Sand 1 -> [Attrition Scrubbing] -> Scrubbed Light-fraction of Sand 1
 - Scrubbed Light-fraction of Sand 1 -> [High-Intensity Magnetic Separator] -> Scrubbed Light-fraction of Sand 1 Magnetic Impurities + Sand 11
 - Sand 11 + Water + Mica Flotation Reagents -> [Flotation] -> Mica-rich Sand 11 Froth + Sand 12 Slurry
@@ -97,17 +99,21 @@ OR
 - Mica Flotation Reagents
 - Feldspar Flotation Reagents
 
+- Sand Screening Oversize
 - Screened Sand Contaminated Washwater
 - Scrubbed Sand Fine Slimes (clay, fine minerals, and water)
-- Magnetite-rich Heavy fraction of Sand 1
-- Ilmenite-rich Sand 2
+- Magnetite-rich Heavy fraction of Sand 1 Slurry
+- Ilmenite-rich Sand 2 Slurry
+- Sand 3 Process Water
 - Rutile-rich Sand 3
 - Zircon-rich Sand 3
 - Monazite-rich Sand 3 Electrostatic Middlings
 - Mixed Heavy-Mineral Sand 3 Electrostatic Middlings Tailings
 - Fine Nonmagnetic Sand 14 Residue
 - Light-fraction of Sand 14
+- Final Sand 3 Electrostatic Middlings
 
+- Light-fraction of Sand 1 Process Water
 - Scrubbed Light-fraction of Sand 1 Magnetic Impurities
 - Mica-rich Sand 11 Froth
 - Feldspar-rich Sand 12 Froth
