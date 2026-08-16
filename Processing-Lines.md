@@ -69,14 +69,12 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 
 - Sand 8 + 2:1 H2SO4-HCl Mixture -> [Acid Leaching] -> Acidic Sand 8
 - Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated 2:1 H2SO4-HCl Mixture + Acidic-Wet Sand 9
-- Acidic-Wet Sand 9 + Deionized Water -> [Washing] -> Purified Sand 9 Wash Slurry
-- Purified Sand 9 Wash Slurry -> [Centrifuge] -> Sand 9 Contaminated Acidic Washwater + Sand 9 Slurry
+- Acidic-Wet Sand 9 + Deionized Water -> [Washing Centrifuge] -> Sand 9 Contaminated Acidic Washwater + Sand 9 Slurry
 - Sand 9 Slurry -> [Dryer] -> Sand 9
 OR
 - Sand 8 + HF acid -> [Acid Leaching] -> Highly Acidic Sand 8
 - Highly Acidic Sand 8 -> [Centrifuge] -> Sand 8 Contaminated HF acid + Acidic-Wet Sand 10
-- Acidic-Wet Sand 10 + Deionized Water -> [Washing] -> Purified Sand 10 Wash Slurry
-- Purified Sand 10 Wash Slurry -> [Centrifuge] -> Sand 10 Contaminated Acidic Washwater + Sand 10 Slurry
+- Acidic-Wet Sand 10 + Deionized Water -> [Washing Centrifuge] -> Sand 10 Contaminated Acidic Washwater + Sand 10 Slurry
 - Sand 10 Slurry -> [Dryer] -> Sand 10
 ```
 
