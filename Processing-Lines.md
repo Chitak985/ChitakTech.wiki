@@ -49,6 +49,14 @@ The sand processing line, or the Sandline, converts Kerbin/Earth sand into vario
 - Sand 2 -> [High-Intensity Magnetic Separator] -> Ilmenite-rich Sand 2 + Sand 3
 - Sand 3 -> [Drying] -> Dried Sand 3
 - Dried Sand 3 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Sand 3 Electrostatic Middlings
+- Sand 3 Electrostatic Middlings -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings
+- Secondary Sand 3 Electrostatic Middlings -> [High-Intensity Magnetic Separator] -> Weakly Magnetic Sand 3 Electrostatic Middlings + Nonmagnetic Sand 3 Electrostatic Middlings
+- Weakly Magnetic Sand 3 Electrostatic Middlings -> [Controlled High-Intensity Magnetic Separator] -> More-Magnetic Sand 3 Electrostatic Middlings + Weakly Magnetic REE-Mineral Sand 3 Electrostatic Middlings
+- Weakly Magnetic REE-Mineral Sand 3 Electrostatic Middlings -> [Gravity Separator] -> Monazite-rich Sand 3 Electrostatic Middlings + Mixed Heavy-Mineral Sand 3 Electrostatic Middlings Tailings
+- Nonmagnetic Sand 3 Electrostatic Middlings -> [Size Classification] -> Sand 14 + Fine Nonmagnetic Sand 14 Residue
+- Sand 14 -> [Gravity Separation] -> Light-fraction of Sand 14 + Heavy-fraction of Sand 14
+- Heavy-fraction of Sand 14 -> [Drying] -> Dried Heavy-fraction of Sand 14
+- Dried Heavy-fraction of Sand 14 -> [High-Tension Electrostatic Separation] -> Rutile-rich Sand 3 + Zircon-rich Sand 3 + Secondary Sand 3 Electrostatic Middlings
 
 - Light-fraction of Sand 1 -> [Attrition Scrubbing] -> Scrubbed Light-fraction of Sand 1
 - Scrubbed Light-fraction of Sand 1 -> [High-Intensity Magnetic Separator] -> Scrubbed Light-fraction of Sand 1 Magnetic Impurities + Sand 11
@@ -95,7 +103,11 @@ OR
 - Ilmenite-rich Sand 2
 - Rutile-rich Sand 3
 - Zircon-rich Sand 3
-- Sand 3 Electrostatic Middlings
+- Monazite-rich Sand 3 Electrostatic Middlings
+- Mixed Heavy-Mineral Sand 3 Electrostatic Middlings Tailings
+- Fine Nonmagnetic Sand 14 Residue
+- Light-fraction of Sand 14
+
 - Scrubbed Light-fraction of Sand 1 Magnetic Impurities
 - Mica-rich Sand 11 Froth
 - Feldspar-rich Sand 12 Froth
@@ -131,4 +143,5 @@ OR
 11: Scrubbed Light-fraction of Sand 1 with reduced magnetic impurities
 12: Sand 11 with reduced Mica
 13: Sand 12 with reduced Feldspar
+14: Properly Sized Nonmagnetic Sand 3 Electrostatic Middlings Grains
 ```
