@@ -17,8 +17,8 @@ If you want to add mod support to my mod yourself, you can commit whatever is ne
 ## Resources:
 Most Khemistry resources have a `density` of 0.001 to make each unit be equal to one kilogram. They also often have a `volume` of 1 to easier assign a specific amount of resources to tanks.
 
-## Khemistry Resource Library
-The Resource Library loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
+## Khemistry Engineering Interface
+The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
 ## Khemistry Classes
 You don't really need these for much, but I added descriptions for them here anyway:
@@ -32,14 +32,11 @@ The underground version of a KhemistryDeposit, created with deposit type `underg
 ### KhemistryGDeposit
 The aboveground version of a KhemistryDeposit, created with deposit type `surface` and `surfaceOnly`. Has a function to see if a depth is inside of it, but it is different from the underground deposit as this one does not have a start depth. It also has a variable for a pair underground deposit used by a `surfaceOnly` type deposit.
 
-### KhemistryRecipe
-Holds data imported from `KHEMISTRY_RECIPE` nodes to be used in KhemistryAdvancedRecipeISRU and maybe a GUI later. Has pretty much all of the values a KhemistryAdvancedISRU would have, except for charging values (charge is shared between recipes) and the recipe group (recipes in a KhemistryAdvancedRecipeISRU cannot run simultaneously)
-
 ### KSharedMainMenu
-Like KShared but loads all deposit definitions and other data that can be only accessed after the entire game loads. It also loads recipes... for some reason.
+Like KShared but loads all deposit definitions, materials, recipes, and other data that can be accessed after the entire game loads.
 
 ### KShared
-Used for many GUI windows and has the list of deposits, list of recipes, the System.Random class, logger functions, and various static functions to help throughout the code.
+Used for many GUI windows, has a variety of static helper functions, and a lot of variables to store loaded data like deposits and recipes.
 
 ### KhemistryResourceInfo
 A class that stores information about a resource for KEI. Only has variables.
@@ -53,7 +50,7 @@ Stores information about a recipe for KEI. Only has variables.
 ### KhemistryLibraryLoader
 Loads every recipe and resource in the game when in the main menu. These are then used by the KEI.
 
-### KhemistryLibraryGUI
+### KhemistryEngineeringInterface
 The KEI window that shows up when clicking a button on the toolbar. Shows resources, recipes, and a bunch of data about them.
 
 ## Khemistry Part Modules
@@ -69,25 +66,18 @@ Used to create a part that can carry specific resources. Should only be used for
 ### KhemistryDegradingBattery
 A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
 
-**WARNING**: This module may get replaced by KhemistryAdvancedStorage when it will have the same capabilities.
+**WARNING**: This module will soon be merged into KhemistryAdvancedStorage and KhemistryFluidCell and removed.
 
 ### KhemistryAdvancedStorage
-A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. WARNING: Will void things if they are not allowed to come in/out.
+A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. Note that it will void things if they are not allowed to come in/out.
 
-### KhemistryAdvancedISRUBase
-The base class for many AdvancedISRU types, it holds various variables and methods used in all of them. While it is a PartModule and can be used in a part, doing so will cause problems and it won’t do much.
-
-### KhemistryAdvancedISRU
-An advanced ISRU module for use on normal parts like the stock/SystemHeat ISRU module. Is highly configurable and has lots of parameters.
-
-### KhemistryAdvancedRecipeISRU
-KhemistryAdvancedISRU but uses recipes loaded from KHEMISTRY_RECIPE definitions. Each recipe has almost all of the parameters of a normal AdvancedISRU and these are swapped around based on whichever is currently running. The main module can also override those if needed. The recipe group is the same for all of the recipes, the charging cost is shared, and there are conditions that can be configured to only select specific recipes.
-
-### KhemistryEVAAdvancedISRU
-KhemistryAdvancedISRU but for inventory parts or to be placed on the kerbal itself. It is recommended to use the Combined version for inventory parts as it makes it possible for the converter to store resources to use as well.
+### KhemistryISRU
+The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
 
 ### KhemistryKerbal
 Automatically added to a kerbal in StockPatches.cfg, it handles a lot of kerbal-related logic like fluid cells and EVA converters. Also allows to configure the fluid cells on the kerbal.
 
 ### KhemistryEVACombinedProcessor
 KhemistryEVAAdvancedISRU but also has a fluid cell to store resources to use for converting.
+
+**WARNING**: The module is planned to be merged into KhemistryISRU at some point.
