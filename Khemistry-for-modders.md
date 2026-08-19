@@ -24,7 +24,26 @@ The Engineering Interface (KEI) loads all stock ISRU and resources automatically
 You don't really need these for much, but I added descriptions for them here anyway:
 
 ### KhemistryDeposit
-Shared data for KhemistryUDeposit and KhemistryGDeposit, it contains variables and functions used in both.
+Shared data for KhemistryUDeposit and KhemistryGDeposit, it contains variables and functions used in both. Also, deposit generation does not save biomes as they aren't needed anywhere other than placing the deposit at the correct position.
+Example deposit config:
+```
+KHEMISTRY_RESOURCE_DEPOSIT
+{
+    type = surface               // Can be surface (surface and underground deposit), surfaceOnly (only surface deposit), or underground (only underground deposit). Will fail to load if this is not defined.
+    render = true                // Only checked for surface and surfaceOnly, this will render a model at where the deposit is if true. Defaults to false.
+    maxAmount = 10               // Maximum amount of deposits allowed. Defaults to 10.
+    minAmount = 5                // Minimum amount of deposits allowed. Defaults to 5.
+    body = Kerbin                // What celestial body the deposit is located on. Will fail to load if this is not defined.
+    biome = Shores               // If this is set, the deposit will only spawn in this biome.
+    resource = H2O               // What resource is in this deposit. Will fail to load if this is not defined.
+    resource2 = H2               // What resource is stored in the underground version of this deposit. This is only checked for surface deposits and the deposit will not load if it's not defined.
+    depthSurface = 10            // For surface and surfaceOnly deposits, this is how deep the top layer of the deposit is in meters. Not checked for underground deposits. Defaults to 10.
+    depthUndergroundStart = 100  // For underground deposits, this is the depth that the deposit starts at in meters. Not checked for surface and surfaceOnly deposits. Defaults to 100
+    depthUnderground = 50        // How deep the underground part of the deposit is in meters. This is not checked for surfaceOnly. Defaults to 50
+    minRadius = 10               // Minimum radius of the deposit in meters. Defaults to 10
+    maxRadius = 20               // Maximum radius of the deposit in meters. Defaults to 20
+}
+```
 
 ### KhemistryUDeposit
 The underground version of a KhemistryDeposit, created with deposit type `underground`. Has a start depth and a function to see if a depth is inside of it. One of these is also added as a pair to a `surface` type deposit.
@@ -72,7 +91,257 @@ A battery that degrades over time and reduces its maximum capacity to 0. Can wor
 A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. Note that it will void things if they are not allowed to come in/out.
 
 ### KhemistryISRU
-The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
+The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module. Below are the recipe and ISRU configs:
+```
+KHEMISTRYISRU_RECIPE
+{
+    name = Cooling Recipe Name  // Required
+
+    recipeType = cooling  // Defaults to NONE
+    recipeSubtype = big  // Defaults to NONE
+    recipeSubsubtype = highHeat  // Defaults to NONE
+    // Multiple recipeType, recipeSubtype, and recipeSubsubtype can be included
+
+    // Everything else is the same as in RECIPE nodes inside KhemistryISRU
+
+    // Charging
+    // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
+	CHARGE_CON_NAMES  // If not included, the part will not have charging.
+	{
+		name = LVEnergy
+	}
+	CHARGE_CON_AMOUNTS  // If not included, the part will not have charging.
+	{
+		amount = 1
+	}
+	chargeRate = 50  // Percent per second. If not included, the part will not have charging.
+	chargeDecay = 70  // Percent per second. If not included, the part will not have charging.
+
+    // Per-planet and per-biome configuration.
+    // name can be a planet and a biome, but ALL sets the parameters for all planets and biomes.
+    // If a planet or biome is specified, it overrides ALL completely.
+    // At least one ALL PLANET_CONFIG is required
+	PLANET_CONFIG
+	{
+		name = Kerbin  // Defaults to ALL
+        // At least one ALL BIOME_CONFIG is required for each PLANET_CONFIG
+		BIOME_CONFIG
+		{
+			name = Grasslands  // Defaults to ALL
+
+            // All of the following are optional
+			maxAltitude = 9  // Meters
+			minAltitude = 0  // Meters
+			maxOperatingAltitude = 9  // Meters
+			minOperatingAltitude = 0  // Meters
+			minG = 0
+			maxG = 3
+			minOperatingG = 0
+			maxOperatingG = 3
+			situationOperating = Landed
+			situationDestructive = SpaceLow
+			minTemperature = 1000C  // Celsius
+			maxTemperature = 9999C  // Celsius
+			minOperatingTemperature = 1000C  // Celsius
+			maxOperatingTemperature = 9999C  // Celsius
+            // Kerbin's atmosphere at sea level is 101.325 kPa
+			maxPressure = 7  // kPa
+			minPressure = 1  // kPa
+			maxOperatingPressure = 7  // kPa
+			minOperatingPressure = 1  // kPa
+
+            // All of the following are optional and default to 1.0
+			passiveMul = 1.0
+			inMul = 1.0
+			outMul = 1.0
+			speedMul = 1.0
+			chargeRateMul = 1.0
+			chargeDecayMul = 1.0
+			chargeConMul = 1.0
+			passivePeriodMul = 1.0
+			workersEngineersMul = 1.0
+			workersPilotsMul = 1.0
+			workersScientistsMul = 1.0
+            maxInteractionDistanceMul = 1.0
+            maxDisplayDistanceMul = 1.0
+		}
+	}
+    // No INPUT_RESOURCE nodes means the converter makes things out of nothing
+    INPUT_RESOURCE
+    {
+        name = KerbinBadlandsSoil  // Required
+        amount = 1  // Resource units. Required
+        flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW
+    }
+	PINPUT_RESOURCE
+	{
+		name = KerbinAir  // Resource to consume
+		amount = 0.043  // Amount in units
+		period = 1  // Consume every period seconds. Defaults to 1
+		powerfail = VOID  // Can be PAUSE, STOP, VOID, MAINT, or EXPLODE,n,t (n is the range in meters, t is the temperature at the center)
+        ignorePowerfail = false  // This resource will not powerfail at all
+	}
+    // There must be at least one OUTPUT_RESOURCE or OUTPUT_RESOURCE_MATERIAL node
+    OUTPUT_RESOURCE
+    {
+        name = HeavyOil  // Required
+        amount = 0.1  // Resource units. Required
+        dumpExcess = false  // Defaults to false
+    }
+	OUTPUT_RESOURCE_MATERIAL
+	{
+		name = Raw Bloom Iron
+		shape = Bloom
+		size = 0.25x0.20x0.12
+		PARAMS
+		{
+			source = SLaterite
+		}
+		outVolume = 0.006
+	}
+
+    // Other variables
+	recipeTime = 100  // Seconds. Required
+    controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Defaults to PAW
+    workersEngineers = 2  // Defaults to 0
+    workersPilots = 2  // Defaults to 0
+    workersScientists = 1  // Defaults to 0
+    workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Defaults to EVA
+}
+```
+```
+MODULE
+{
+	name = KhemistryISRU
+
+    // Load recipes with these parameters
+	recipeType = cooling  // Load with this recipeType. Optional
+    recipeSubtype = big  // Load with thus recipeSubtype. Optional
+    recipeSubsubtype = highHeat  // Load with thus recipeSubsubtype. Optional
+    RECIPE_NAMES  // Load recipes wih these names. Ignores all recipe conditions. Optional
+    {
+        name = Cool Neutronium
+    }
+
+    // Recipe multipliers
+    recipeMultiplier = 10   // Multiplies all inputs and outputs by this value. Defaults to 1
+    RECIPE_MULTIPLIERS  // For each recipe in RECIPE_NAMES, multiply that recipe by a number. Optional
+    {
+        name = 0.01
+    }
+
+    // Recipes added locally to this part, in addition to any recipes loaded by recipeTypes.
+	RECIPE
+	{
+        // Charging
+        // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
+		CHARGE_CON_NAMES  // If not included, the part will not have charging.
+		{
+			name = LVEnergy
+		}
+		CHARGE_CON_AMOUNTS  // If not included, the part will not have charging.
+		{
+			amount = 1
+		}
+		chargeRate = 50  // Percent per second. If not included, the part will not have charging.
+		chargeDecay = 70  // Percent per second. If not included, the part will not have charging.
+
+        // Per-planet and per-biome configuration.
+        // name can be a planet and a biome, but ALL sets the parameters for all planets and biomes.
+        // If a planet or biome is specified, it overrides ALL completely.
+        // At least one ALL PLANET_CONFIG is required
+		PLANET_CONFIG
+		{
+			name = ALL  // Defaults to ALL
+            // At least one ALL BIOME_CONFIG is required for each PLANET_CONFIG
+			BIOME_CONFIG
+			{
+				name = ALL  // Defaults to ALL
+
+                // All of the following are optional
+				maxAltitude = 9  // Meters
+				minAltitude = 0  // Meters
+				maxOperatingAltitude = 9  // Meters
+				minOperatingAltitude = 0  // Meters
+				minG = 0
+				maxG = 3
+				minOperatingG = 0
+				maxOperatingG = 3
+				situationOperating = Landed
+				situationDestructive = SpaceLow
+				minTemperature = 1000C  // Celsius
+				maxTemperature = 9999C  // Celsius
+				minOperatingTemperature = 1000C  // Celsius
+				maxOperatingTemperature = 9999C  // Celsius
+                // Kerbin's atmosphere at sea level is 101.325 kPa
+				maxPressure = 7  // kPa
+				minPressure = 1  // kPa
+				maxOperatingPressure = 7  // kPa
+				minOperatingPressure = 1  // kPa
+
+                // All of the following are optional and default to 1.0
+				passiveMul = 1.0
+				inMul = 1.0
+				outMul = 1.0
+				speedMul = 1.0
+				chargeRateMul = 1.0
+				chargeDecayMul = 1.0
+				chargeConMul = 1.0
+				passivePeriodMul = 1.0
+				workersEngineersMul = 1.0
+				workersPilotsMul = 1.0
+				workersScientistsMul = 1.0
+                maxInteractionDistanceMul = 1.0
+                maxDisplayDistanceMul = 1.0
+			}
+		}
+        // No INPUT_RESOURCE nodes means the converter makes things out of nothing
+        INPUT_RESOURCE
+        {
+            name = KerbinBadlandsSoil  // Required
+            amount = 1  // Resource units. Required
+            flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW
+        }
+	    PINPUT_RESOURCE
+	    {
+		    name = KerbinAir  // Resource to consume
+		    amount = 0.043  // Amount in units
+		    period = 1  // Consume every period seconds. Defaults to 1
+		    powerfail = VOID  // Can be PAUSE, STOP, VOID, MAINT, or EXPLODE,n,t (n is the range in meters, t is the temperature at the center)
+            ignorePowerfail = false  // This resource will not powerfail at all
+	    }
+        // There must be at least one OUTPUT_RESOURCE or OUTPUT_RESOURCE_MATERIAL node
+        OUTPUT_RESOURCE
+        {
+            name = HeavyOil  // Required
+            amount = 0.1  // Resource units. Required
+            dumpExcess = false  // Defaults to false
+        }
+		OUTPUT_RESOURCE_MATERIAL
+		{
+			name = Raw Bloom Iron
+			shape = Bloom
+			size = 0.25x0.20x0.12
+			PARAMS
+			{
+				source = SLaterite
+			}
+			outVolume = 0.006
+		}
+
+        // Other variables
+		recipeTime = 100  // Seconds. Required
+        controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Defaults to PAW
+        workersEngineers = 2  // Defaults to 0
+        workersPilots = 2  // Defaults to 0
+        workersScientists = 1  // Defaults to 0
+        workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Defaults to EVA
+	}
+	maxInteractionDistance = 2  // Meters. Defaults to 7. Controls how far away the ISRU can be interacted with.
+	maxDisplayDistance = 2  // Meters. Defaults to 10. Controls how far away the ISRU will show its display fields.
+    workersCrewSamePart = false  // If workersType is CREW or EVA+CREW, this will only check those that are on the same part as the converter. Defaults to false
+}
+```
 
 ### KhemistryKerbal
 Automatically added to a kerbal in StockPatches.cfg, it handles a lot of kerbal-related logic like fluid cells and EVA converters. Also allows to configure the fluid cells on the kerbal.
