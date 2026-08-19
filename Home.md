@@ -42,28 +42,28 @@ Unless you need the converter to run a precise number of cycles, this should be 
 The kerbal will continue operating the machine even if you switch away from them, but like with automatic machines, unloading them will pause everything temporarily.
 
 ## Power
-Making power is essential in Khemistry, whether you're making steam for some stamp mills or MAX energy for a planetary miner beam, you will always need it. Pretty much every part that consumes energy to do things will have a buffer to run for 1 second (gregtech reference lol), however this doesn't apply to machines that require charging. You can also use transformers to step up or down voltages to provide power for machines easier, because a lot of machines use hundreds or even thousands of amps per second and you would usually keep them for a later tier and step down the power from a higher voltage.
+Making power is essential in Khemistry, whether you're making steam for some stamp mills or MAX energy for a planetary miner beam, you will always need it. Pretty much every part that consumes energy to do things will have a buffer to run for 1 second (another gregtech reference lol), however this doesn't apply to machines that require charging. You can also use transformers to step up or down voltages to provide power for machines easier, because a lot of machines use hundreds or even thousands of amps per second and you would usually keep them for a later tier and step down the power from a higher voltage.
 
 ### Power for New Machines
-When you just acquired a Crude Circuit of the next tier, you may realize that you do not yet have Power Circuits for easy power and transformers. The only way to solve this is to build primitive power generators to get your first Basic and Power Circuits to unlock transformers and other power methods, however use the simple power generators as briefly as possible as they are very inefficient and overall bad.
+When you just acquired a Crude Circuit of the next tier, you may realize that you do not yet have Power Circuits for easy power and transformers. The only way to solve this is to build primitive power generators to get your first Basic and Power Circuits to unlock transformers and other power methods, however use the simple power generators as briefly as possible as they are very inefficient and overall bad. In some cases you may need to use transformers to get the voltages instead.
 
 ## Processing
 There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
 
 ## Converters
-Converters in Khemistry are not just special parts that require cooling. They can be found literally anywhere: on your kerbal, in their inventory, on a fusion reactor, pod... Most are normal stock or SystemHeat converters that are as simple as pressing a button to start the converter or stop it. However, there are also KhemistryAdvancedISRU converters.
+Converters in Khemistry are not just special parts that require cooling. They can be found literally anywhere: on your kerbal, in their inventory, on a fusion reactor, pod... While there are some normal stock or SystemHeat converters that are as simple as pressing a button to start the converter or stop it, most are KhemistryISRU converters.
 
-Such converters may require charging before startup, have a specific planet/biome/altitude/situation they work at, or only work when near a deposit. (often used in miners) They can also have a powerfail resource, such as a type of energy, that will void the current cycle’s results, stop the converter, and may even cause problems such as requiring maintenance by an Engineer kerbal on EVA or outright exploding. Some of these could be used from EVA, or even required to be used from EVA, such as a manual furnace. Finally, the converter may be manual (press a button to run a cycle) or be in a converter group where only one can run at a time.
+Such converters may require charging before startup, have specific conditions they can work at, or only work when over a deposit. (often used in miners) They can also powerfail if a resource runs out (often energy), which can cause it to either pause, stop, void inputs, require maintenance, or explode (depends on the part). Some of these could be used from EVA, or even required to be used from EVA, such as a bloomery. Finally, the converter may be manual (press a button to run a cycle) or require kerbals to be near the part and be “occupied” by it.
 
 ## Resources
-Khemistry has thousands of resources. You can use the blue button on the toolbar to open a Resource Dictionary to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
+Khemistry has thousands of resources. You can use the blue button on the toolbar to open the Khemistry Engineering Index to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
 
 ### Alloys
-Alloys have the following format:
+Most alloys have the following format:
 
 `name` (`main metal`)
 
-If you are looking for an alloy made using mainly a specific metal, see what is in parenthesis. The copper alloys could be either copper alloys, bronze, and brass, however sometimes that is actually in the name! (for example, White Bronze) The alloys' abbreviations only contain their name, so always check the full name for more information.
+If you are looking for an alloy made using mainly a specific metal, see what is in parenthesis. The copper alloys could be either copper alloys, bronze, and brass, however sometimes that is actually in the name! (for example, White Bronze) The alloys' abbreviations only contain their name, so always check the full name and description for more information.
 
 ### HEAFs
 High-entropy Alloy Films, or HEAFs for short, are a special subtype of another type of alloy, HEA, or High-entropy Alloy. These are made up from multiple specific elements and are quite complicated to create. HEAFs' names have the following format:
@@ -82,7 +82,7 @@ Fuel Rods have the word Rod somewhere in their display name and abbreviation. If
 Fuel Pellets have the word Pellets somewhere in their display name and abbreviation. These are used in fission and fusion engines, but sometimes in other machines too. They compose Fuel Rods.
 
 ### Fuel Resources
-These are all fuel-related things and include Fuel Pellets, Fuel Assemblies, Fuel Rods, and some other fuels. Depleted Uranium (DUF6) is also here.
+These are all fuel-related things and include Fuel Pellets, Fuel Assemblies, Fuel Rods, and some other fuels. Depleted Uranium (DUF6) and other depleted fuels are also here.
 
 ### Isotopes
 Isotopes are elements with a - and a number after them. (for example He-3) They have specific uses and are sometimes very unstable.
@@ -100,7 +100,7 @@ A type of Natural Resources, these chemically complicated compounds are concentr
 Generated for each celestial body, these all have the same display name due to some KSP shenanigans. You can look at their abbreviation (used in resource gauges) to see what body the ore/air belongs to.
 
 ### Elementally Pure Resources
-These resources can be found on the periodic table and their name always says "(Elementally Pure)" at the end. These are nearly impossible to obtain and have a limited amount of uses, being the purest possible substances. Some, such as Uranium, would decay and instantly lose their purity, so there are Metastable versions that will never decay.
+These resources can be found on the periodic table and their name always says "(Elementally Pure)" at the end. These are nearly impossible to obtain and have a small range of uses, being the purest possible substances. Some, such as Uranium, would decay and instantly lose their purity, so there are Metastable versions that will never decay.
 
 ## Oil Processing
 Khemistry introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
