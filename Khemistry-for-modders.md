@@ -95,118 +95,116 @@ The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome beha
 ```
 KHEMISTRYISRU_RECIPE
 {
-    name = Cooling Recipe Name  // Required
+    name = Cooling Recipe Name  // Required recipe name. Shows up in the recipe selector
 
     recipeType = cooling  // Defaults to NONE
     recipeSubtype = big  // Defaults to NONE
     recipeSubsubtype = highHeat  // Defaults to NONE
     // Multiple recipeType, recipeSubtype, and recipeSubsubtype can be included
 
-    // Everything else is the same as in RECIPE nodes inside KhemistryISRU
-
     // Charging
     // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
 	CHARGE_CON_NAMES  // If not included, the part will not have charging.
 	{
-		name = LVEnergy
+		name = LVEnergy  // Each value is a resource to consume while charging
 	}
 	CHARGE_CON_AMOUNTS  // If not included, the part will not have charging.
 	{
-		amount = 1
+		amount = 1  // Each value is how many untis to consume of that resource every charging seconds
 	}
-	chargeRate = 50  // Percent per second. If not included, the part will not have charging.
-	chargeDecay = 70  // Percent per second. If not included, the part will not have charging.
+	chargeRate = 50  // Percent per second to increase the charge by. If not included, the part will not have charging.
+	chargeDecay = 70  // Percent per second to decrease the charge by if no resources to charge with. If not included, the part will not have charging.
 
     // Per-planet and per-biome configuration.
     // name can be a planet and a biome, but ALL sets the parameters for all planets and biomes.
     // If a planet or biome is specified, it overrides ALL completely.
-    // At least one ALL PLANET_CONFIG is required
+    // Not having a PLANET_CONFIG will override it with an empty name = ALL config. Same for BIOME_CONFIG
 	PLANET_CONFIG
 	{
-		name = Kerbin  // Defaults to ALL
-        // At least one ALL BIOME_CONFIG is required for each PLANET_CONFIG
+		name = Kerbin  // Defaults to ALL, name of the planet to apply the BIOME_CONFIG to
 		BIOME_CONFIG
 		{
-			name = Grasslands  // Defaults to ALL
+			name = Grasslands  // Defaults to ALL, name of the biome to apply the conditions to
 
             // All of the following are optional
-			maxAltitude = 9  // Meters
-			minAltitude = 0  // Meters
-			maxOperatingAltitude = 9  // Meters
-			minOperatingAltitude = 0  // Meters
-			minG = 0
-			maxG = 3
-			minOperatingG = 0
-			maxOperatingG = 3
-			situationOperating = Landed
-			situationDestructive = SpaceLow
-			minTemperature = 1000C  // Celsius
-			maxTemperature = 9999C  // Celsius
-			minOperatingTemperature = 1000C  // Celsius
-			maxOperatingTemperature = 9999C  // Celsius
+			maxAltitude = 9  // Decimal meters for the maximum survivable altitude
+			minAltitude = 0  // Decimal meters for the minimum survivable altitude 
+			maxOperatingAltitude = 9  // Decimal meters for the maximum operable altitude
+			minOperatingAltitude = 0  // Decimal meters for the minimum operable altitude
+			minG = 0  // Decimal G forces for the minimum survivable acceleration (cannot be less than 0)
+			maxG = 3  // Decimal G forces for the maximum survivable acceleration
+			minOperatingG = 0  // Decimal G forces for the minimum operable acceleration (cannot be less than 0)
+			maxOperatingG = 3  // Decimal G forces for the maximum operable acceleration
+			// Situations are: Landed, SplashedDown, FlyingLow, FlyingHigh, SpaceLow, SpaceHigh, Suborbital
+			situationOperating = Landed  // Situation that the ISRU is allowed to operate in. Multiple values are allowed. No situationOperating values will make the ISRU operate in any situation
+			situationDestructive = SpaceLow  // Situation that the ISRU will be destroyed in. Multiple values are allowed
+			minTemperature = 100C  // Decimal minimum tolerable temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
+			maxTemperature = 99999C  // Decimal maximum tolerable temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
+			minOperatingTemperature = 1000C  // Decimal minimum operating temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
+			maxOperatingTemperature = 9999C  // Decimal maximum operating temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
             // Kerbin's atmosphere at sea level is 101.325 kPa
-			maxPressure = 7  // kPa
-			minPressure = 1  // kPa
-			maxOperatingPressure = 7  // kPa
-			minOperatingPressure = 1  // kPa
+			maxPressure = 1000  // Decimal maximum kPa tolerable pressure
+			minPressure = 1  // Decimal minimum kPa tolerable pressure. Cannot be negative
+			maxOperatingPressure = 200  // Decimal maximum kPa operating pressure
+			minOperatingPressure = 1  // Decimal minimum kPa operating pressure. Cannot be negative
 
             // All of the following are optional and default to 1.0
-			passiveMul = 1.0
-			inMul = 1.0
-			outMul = 1.0
-			speedMul = 1.0
-			chargeRateMul = 1.0
-			chargeDecayMul = 1.0
-			chargeConMul = 1.0
-			passivePeriodMul = 1.0
-			workersEngineersMul = 1.0
-			workersPilotsMul = 1.0
-			workersScientistsMul = 1.0
-            maxInteractionDistanceMul = 1.0
-            maxDisplayDistanceMul = 1.0
+			passiveMul = 1.0  // Multiplies PINPUT_RESOURCE resource amount
+			inMul = 1.0  // Multiplies input resource amount
+			outMul = 1.0  // Multiplies output resource amount
+			speedMul = 1.0  // Multiplies recipeTime
+			chargeRateMul = 1.0  // Multiplies chargeRate
+			chargeDecayMul = 1.0  // Multiplies chargeDecayRate
+			chargeConMul = 1.0  // Multiplies charge consumption resource amount
+			passivePeriodMul = 1.0  // Multiplies the period in all PINPUT_RESOURCE
+			workersEngineersMul = 1.0  // Multiplies workersEngineers
+			workersPilotsMul = 1.0  // Multiplies workersPilots
+			workersScientistsMul = 1.0  // Multiplies workersScientists
+            maxInteractionDistanceMul = 1.0  // Multiplies maxInteractionDistance
+            maxDisplayDistanceMul = 1.0  // Multiplies maxDisplayDistance
 		}
 	}
     // No INPUT_RESOURCE nodes means the converter makes things out of nothing
     INPUT_RESOURCE
     {
-        name = KerbinBadlandsSoil  // Required
-        amount = 1  // Resource units. Required
-        flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW
+        name = KerbinBadlandsSoil  // Required, resource name to consume every recipe
+        amount = 1  // Resource units to consume every recipe. Required
+        flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW, often not needed
     }
 	PINPUT_RESOURCE
 	{
-		name = KerbinAir  // Resource to consume
-		amount = 0.043  // Amount in units
-		period = 1  // Consume every period seconds. Defaults to 1
-		powerfail = VOID  // Can be PAUSE, STOP, VOID, MAINT, or EXPLODE,n,t (n is the range in meters, t is the temperature at the center)
-        ignorePowerfail = false  // This resource will not powerfail at all
+		name = KerbinAir  // Resource to consume every period seconds
+		amount = 0.043  // Amount of the resource in resource units to consume every period seconds
+		period = 1  // Consume the resource every period seconds. Defaults to 1
+		powerfail = VOID  // Can be PAUSE (pauses the converter until PINPUT_RESOURCE resources can be consumed again), STOP (PAUSE but resets the recipe progress, refunding any INPUT_RESOURCE consumed), VOID (PAUSE but resets the recipe progress and doesn’t refund anything), MAINT (VOID but requires an Engineer kerbal to press a button to start running), or EXPLODE,n,t (the part explodes, where n is the range in meters, t is the temperature at the center)
+        ignorePowerfail = false  // This resource will not powerfail at all, meaning when this resource runs out the converter will keep running
 	}
     // There must be at least one OUTPUT_RESOURCE or OUTPUT_RESOURCE_MATERIAL node
     OUTPUT_RESOURCE
     {
-        name = HeavyOil  // Required
-        amount = 0.1  // Resource units. Required
-        dumpExcess = false  // Defaults to false
+        name = HeavyOil  // Resource outputted at the end of each recipe. Required
+        amount = 0.1  // Resource units outputted at the end of each recipe. Resource units. Required
+        dumpExcess = false  // Defaults to false, usually not even used unless the part has a waste output and can choose to store it instead
     }
 	OUTPUT_RESOURCE_MATERIAL
 	{
-		name = Raw Bloom Iron
-		shape = Bloom
-		size = 0.25x0.20x0.12
-		PARAMS
+		name = Raw Bloom Iron  // Name of the material to output
+		shape = Bloom  // Shape of the material to output
+		size = 0.25x0.20x0.12  // Size of the material to output (usually meters are used for most things, depends on what size format the material suggests)
+		PARAMS  // Required parameters of the material (unless the material has none)
 		{
-			source = SLaterite
+			source = SLaterite  // Each parameter is parameter = value
 		}
-		outVolume = 0.006
+		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
 	}
 
     // Other variables
-	recipeTime = 100  // Seconds. Required
-    controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Defaults to PAW
-    workersEngineers = 2  // Defaults to 0
-    workersPilots = 2  // Defaults to 0
-    workersScientists = 1  // Defaults to 0
-    workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Defaults to EVA
+	recipeTime = 100  // Seconds to complete one recipe. Required
+    controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Controls where the control buttons will show up. Defaults to PAW
+    workersEngineers = 2  // Engineer Kerbals to operate the ISRU. Defaults to 0
+    workersPilots = 2  // Pilot Kerbals to operate the ISRU.  Defaults to 0
+    workersScientists = 1  // Scientist Kerbals to operate the ISRU.  Defaults to 0
+    workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Controls where the workers are detected and used. Defaults to EVA
 }
 ```
 ```
@@ -216,8 +214,8 @@ MODULE
 
     // Load recipes with these parameters
 	recipeType = cooling  // Load with this recipeType. Optional
-    recipeSubtype = big  // Load with thus recipeSubtype. Optional
-    recipeSubsubtype = highHeat  // Load with thus recipeSubsubtype. Optional
+    recipeSubtype = big  // Load with this recipeSubtype. Optional
+    recipeSubsubtype = highHeat  // Load with this recipeSubsubtype. Optional
     RECIPE_NAMES  // Load recipes wih these names. Ignores all recipe conditions. Optional
     {
         name = Cool Neutronium
@@ -225,121 +223,20 @@ MODULE
 
     // Recipe multipliers
     recipeMultiplier = 10   // Multiplies all inputs and outputs by this value. Defaults to 1
-    RECIPE_MULTIPLIERS  // For each recipe in RECIPE_NAMES, multiply that recipe by a number. Optional
+    RECIPE_MULTIPLIERS  // For each recipe in RECIPE_NAMES, multiply that recipe’s inputs and outputs by the decimal. Each value corresponds with the resource with the exact same order. Length mismatch will cause an error. Optional
     {
-        name = 0.01
+        amount = 0.01
     }
 
-    // Recipes added locally to this part, in addition to any recipes loaded by recipeTypes.
+    // Recipes added locally to this part, in addition to any recipes loaded by recipeTypes and RECIPE_NAMES.
+    // These are just KHEMISTRYISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
 	RECIPE
 	{
-        // Charging
-        // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
-		CHARGE_CON_NAMES  // If not included, the part will not have charging.
-		{
-			name = LVEnergy
-		}
-		CHARGE_CON_AMOUNTS  // If not included, the part will not have charging.
-		{
-			amount = 1
-		}
-		chargeRate = 50  // Percent per second. If not included, the part will not have charging.
-		chargeDecay = 70  // Percent per second. If not included, the part will not have charging.
-
-        // Per-planet and per-biome configuration.
-        // name can be a planet and a biome, but ALL sets the parameters for all planets and biomes.
-        // If a planet or biome is specified, it overrides ALL completely.
-        // At least one ALL PLANET_CONFIG is required
-		PLANET_CONFIG
-		{
-			name = ALL  // Defaults to ALL
-            // At least one ALL BIOME_CONFIG is required for each PLANET_CONFIG
-			BIOME_CONFIG
-			{
-				name = ALL  // Defaults to ALL
-
-                // All of the following are optional
-				maxAltitude = 9  // Meters
-				minAltitude = 0  // Meters
-				maxOperatingAltitude = 9  // Meters
-				minOperatingAltitude = 0  // Meters
-				minG = 0
-				maxG = 3
-				minOperatingG = 0
-				maxOperatingG = 3
-				situationOperating = Landed
-				situationDestructive = SpaceLow
-				minTemperature = 1000C  // Celsius
-				maxTemperature = 9999C  // Celsius
-				minOperatingTemperature = 1000C  // Celsius
-				maxOperatingTemperature = 9999C  // Celsius
-                // Kerbin's atmosphere at sea level is 101.325 kPa
-				maxPressure = 7  // kPa
-				minPressure = 1  // kPa
-				maxOperatingPressure = 7  // kPa
-				minOperatingPressure = 1  // kPa
-
-                // All of the following are optional and default to 1.0
-				passiveMul = 1.0
-				inMul = 1.0
-				outMul = 1.0
-				speedMul = 1.0
-				chargeRateMul = 1.0
-				chargeDecayMul = 1.0
-				chargeConMul = 1.0
-				passivePeriodMul = 1.0
-				workersEngineersMul = 1.0
-				workersPilotsMul = 1.0
-				workersScientistsMul = 1.0
-                maxInteractionDistanceMul = 1.0
-                maxDisplayDistanceMul = 1.0
-			}
-		}
-        // No INPUT_RESOURCE nodes means the converter makes things out of nothing
-        INPUT_RESOURCE
-        {
-            name = KerbinBadlandsSoil  // Required
-            amount = 1  // Resource units. Required
-            flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW
-        }
-	    PINPUT_RESOURCE
-	    {
-		    name = KerbinAir  // Resource to consume
-		    amount = 0.043  // Amount in units
-		    period = 1  // Consume every period seconds. Defaults to 1
-		    powerfail = VOID  // Can be PAUSE, STOP, VOID, MAINT, or EXPLODE,n,t (n is the range in meters, t is the temperature at the center)
-            ignorePowerfail = false  // This resource will not powerfail at all
-	    }
-        // There must be at least one OUTPUT_RESOURCE or OUTPUT_RESOURCE_MATERIAL node
-        OUTPUT_RESOURCE
-        {
-            name = HeavyOil  // Required
-            amount = 0.1  // Resource units. Required
-            dumpExcess = false  // Defaults to false
-        }
-		OUTPUT_RESOURCE_MATERIAL
-		{
-			name = Raw Bloom Iron
-			shape = Bloom
-			size = 0.25x0.20x0.12
-			PARAMS
-			{
-				source = SLaterite
-			}
-			outVolume = 0.006
-		}
-
-        // Other variables
-		recipeTime = 100  // Seconds. Required
-        controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Defaults to PAW
-        workersEngineers = 2  // Defaults to 0
-        workersPilots = 2  // Defaults to 0
-        workersScientists = 1  // Defaults to 0
-        workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Defaults to EVA
+            ...
 	}
 	maxInteractionDistance = 2  // Meters. Defaults to 7. Controls how far away the ISRU can be interacted with.
-	maxDisplayDistance = 2  // Meters. Defaults to 10. Controls how far away the ISRU will show its display fields.
-    workersCrewSamePart = false  // If workersType is CREW or EVA+CREW, this will only check those that are on the same part as the converter. Defaults to false
+	maxDisplayDistance = 2  // Meters. Defaults to 10. Controls how far away the ISRU will show its display fields like recipe progress.
+    workersCrewSamePart = false  // If workersType is CREW or EVA+CREW, this will only check those that are on the same part as the ISRU. Defaults to false
 }
 ```
 
