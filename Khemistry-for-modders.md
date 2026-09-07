@@ -164,6 +164,8 @@ KHEMISTRYISRU_RECIPE
 			workersScientistsMul = 1.0  // Multiplies workersScientists
             maxInteractionDistanceMul = 1.0  // Multiplies maxInteractionDistance
             maxDisplayDistanceMul = 1.0  // Multiplies maxDisplayDistance
+
+			// This can also include input and output nodes to add to the recipe
 		}
 	}
     // No INPUT_RESOURCE nodes means the converter makes things out of nothing
