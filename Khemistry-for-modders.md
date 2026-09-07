@@ -1,7 +1,9 @@
-<h1>Khemistry for modders</h1>
+# Khemistry for modders
+
+## ModuleManager Patches
 The mod patches many things using the <code>:FINAL</code> patch order in ModuleManager. This means that Khemistry patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
 
-## Mod Support:
+## Mod Support
 For mods whose author did not reach out for me to add support for their mod yet I see it as something that should have it, I add all of the patches and resources in my mod. For those who did, however, or asked me to, this is ideally what I'd want to do:
 - All resources should be inside Khemistry.
   - Pretty much anything may be reused between mods so all resources should be inside Khemistry. This avoids having to define them twice and have recipe conflicts.
@@ -14,14 +16,14 @@ For mods whose author did not reach out for me to add support for their mod yet 
 
 If you want to add mod support to my mod yourself, you can commit whatever is needed or pull request from a fork if you don’t have push access.
 
-## Resources:
+## Resources
 Most Khemistry resources have a `density` of 0.001 to make each unit be equal to one kilogram. They also often have a `volume` of 1 to easier assign a specific amount of resources to tanks.
 
 ## Khemistry Engineering Interface
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
 ## Khemistry Classes
-You don't really need these for much, but I added descriptions for them here anyway:
+This includes both part modules (some with configs) and internal classes. Not everything is described however, see the source for more information.
 
 ### KhemistryDeposit
 Shared data for KhemistryUDeposit and KhemistryGDeposit, it contains variables and functions used in both. Also, deposit generation does not save biomes as they aren't needed anywhere other than placing the deposit at the correct position.
@@ -80,7 +82,7 @@ Used to create a part that can carry specific resources. Should only be used for
 
 - `ResourceMaxAmount`, default 100.0: Maximum amount of resources in `volume` units the cell can carry.
 - `TransferDistance`, default 10.0: Maximum distance in meters from the kerbal the cell can transfer resources to.
-- `ALLOWED_RESOURCES`: A node with all of the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Not setting this will make the part carry anything.
+- `SUPPORTED_RESOURCES`: A node with the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
 
 ### KhemistryDegradingBattery
 A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
@@ -227,6 +229,8 @@ MODULE
     {
         amount = 0.01
     }
+
+    // Any KHEMISTRYISRU_RECIPE values/nodes to override/merge/add. Most nodes are added unless they are incompatible (same resource name resource input will override), and all values that can't be defined multiple times are always overridden.
 
     // Recipes added locally to this part, in addition to any recipes loaded by recipeTypes and RECIPE_NAMES.
     // These are just KHEMISTRYISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
