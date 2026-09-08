@@ -26,10 +26,10 @@ The kerbal can now do much more things on EVA, such as storing and moving resour
 ### Fluid Cells
 Fluid cells, a reference to the GregTech and IC2 fluid cells, are EVA items that can take resources out of parts and put them into others. They have a limited operation range, however they work between vessels and can store things indefinitely unless they are a degrading battery or have decaying resources. (uranium) A kerbal also has a built in Suit Cell, Cell 0, that holds ingredients and results of EVA converters.
 
-**WARNING:** All fluid cells on a kerbal, be it in its inventory or the suit cell, will have their comtents voided if the kerbal boards something or the fluid cells are taken out of its inventory in any way. (does not apply to the suit cell) Make sure to unload them before doing any of these things or you will lose the resources stored.
+**WARNING:** All fluid cells on a kerbal, be it in its inventory or the suit cell, will have their contents voided if the kerbal boards something or the fluid cells are taken out of its inventory in any way. Make sure to fully unload them before doing any of these things or you will lose the resources stored.
 
 ### Handheld Converters
-There are some cargo parts that a kerbal can hold and use them to convert things from one to another. They will have red text in their description containing “handheld” and often “operated manually” if it will require you to manually click a button to do each one second cycle. Such parts will also hold resources to convert from and to, acting like fluid cells with a limited number of allowed resources and very small capacity. Like normal fluid cells, their contents will be voided if they are taken out of a kerbal’s inventory or the kerbal boards something.
+There are some cargo parts that a kerbal can hold and use them to convert things from one to another. They will have red text in their description containing “handheld” and often “operated manually” if it will require you to manually click a button to do each one second cycle. Such parts will also hold resources to convert from and to, acting like fluid cells with a limited number of allowed resources and very small capacity. Like fluid cells, their contents will be voided if they are taken out of a kerbal’s inventory or the kerbal boards something.
 
 ### Suit Converters
 While called “Suit” converters, they aren’t always embedded into the suit. Some of these converters can include mining ore out of a deposit, collecting sand, and sorting rocks. These converters do not have any inventory of their own and will exclusively use the suit cell for inputs and outputs.
@@ -37,7 +37,7 @@ While called “Suit” converters, they aren’t always embedded into the suit.
 ### Occupation
 All converter parts that are operated manually can be automated with an EVA kerbal. Just press “Enable Automatic Occupation” and make sure it is also enabled on the kerbal. The kerbal that is within range of the converter will begin working, automatically operating the converter at the maximum possible efficiency. This will make the kerbal unable to move, so to leave you need to first turn off automatic occupation on the kerbal and press “Leave Occupation”. The converter will stop, but any kerbal that ends up in its range with automatic occupation will immediately take the job and start the converter.
 
-Unless you need the converter to run a precise number of cycles, this should be the main way to operate a manual converter. Without this, operating a bloomery before steam or water power is impossible because it takes excruciatingly long to produce anything and requires multiple manual machines working at the same time. (the bloomery itself and manual bellows)
+Unless you need the converter to run a precise number of cycles, this should be the main way to operate a manual converter. For example, without this, operating a bloomery before steam or water power is impossible because it takes excruciatingly long to produce anything and requires multiple manual machines working at the same time. (the bloomery itself and manual bellows)
 
 The kerbal will continue operating the machine even if you switch away from them, but like with automatic machines, unloading them will pause everything temporarily.
 
@@ -53,7 +53,7 @@ There are various processing chains in Khemistry, you can see all of them [here]
 ## Converters
 Converters in Khemistry are not just special parts that require cooling. They can be found literally anywhere: on your kerbal, in their inventory, on a fusion reactor, pod... While there are some normal stock or SystemHeat converters that are as simple as pressing a button to start the converter or stop it, most are KhemistryISRU converters.
 
-Such converters may require charging before startup, have specific conditions they can work at, or only work when over a deposit. (often used in miners) They can also powerfail if a resource runs out (often energy), which can cause it to either pause, stop, void inputs, require maintenance, or explode (depends on the part). Some of these could be used from EVA, or even required to be used from EVA, such as a bloomery. Finally, the converter may be manual (press a button to run a cycle) or require kerbals to be near the part and be “occupied” by it.
+Such converters may require charging before startup, have specific conditions they can work at, or only work when over a deposit. (often used in miners) They can also powerfail if a resource runs out (often energy), which can cause it to either pause, stop, void inputs, require maintenance, or explode (depends on the part). Some of these could be used from EVA, or even required to be used from EVA, such as a bloomery. Finally, the converter may be manual (press a button to run a cycle) or require kerbals to be near the part and be “occupied” by it. For manual converters, you can turn on automatic cycling for a kerbal to run cycles by themselves. Note that this will occupy the kerbal and make them unable to do anything else.
 
 ## Resources
 Khemistry has thousands of resources. You can use the blue button on the toolbar to open the Khemistry Engineering Index to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
@@ -91,7 +91,7 @@ Isotopes are elements with a - and a number after them. (for example He-3) They 
 Mixtures are made up of many things blended together or are diluted fluids. They normally don't specify they are mixtures however.
 
 ### Natural Resources
-Natural Resources are found in the universe around you and are... natural. They are not made by humans and their abbreviation is always their chemical formula. Natural Resources are the only way to get other resources through chains of ISRUs and processing methods.
+Natural Resources are found in the universe around you and are... natural. They are not made by humans and their abbreviation is always their chemical formula. Natural Resources are the only way to get other resources through chains of ISRU and processing methods.
 
 ### Ore Resources
 A type of Natural Resources, these chemically complicated compounds are concentrated with a specific compound and are mixed with a lot of other things. They could be considered mixtures and are the main way of getting a specific metal.
@@ -100,7 +100,7 @@ A type of Natural Resources, these chemically complicated compounds are concentr
 Generated for each celestial body, these all have the same display name due to some KSP shenanigans. You can look at their abbreviation (used in resource gauges) to see what body the ore/air belongs to.
 
 ### Elementally Pure Resources
-These resources can be found on the periodic table and their name always says "(Elementally Pure)" at the end. These are nearly impossible to obtain and have a small range of uses, being the purest possible substances. Some, such as Uranium, would decay and instantly lose their purity, so there are Metastable versions that will never decay.
+These resources can be found on the periodic table and their name always says "(Elementally Pure)" at the end. These are nearly impossible to obtain and have a small range of uses, being the purest possible substances. Some, such as Uranium, would decay and instantly lose their purity, so there are metastable versions that will never decay.
 
 ## Oil Processing
 Khemistry introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
@@ -111,4 +111,7 @@ Khemistry introduces very complicated oil refining processes, shown in the diagr
 While mining things haven't changed much, Khemistry adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common.
 
 ### Deposits
-One thing that did change are deposits. Some things can only be found in an underground or above ground deposit, that is generated randomly for each save. They usually have specific biomes they are able to spawn in and have converters that can mine them.
+One thing that did change are deposits. Some things can only be found in an underground or above ground deposit, that is generated randomly for each save. They usually have specific biomes they are able to spawn in and there are converters that can mine them.
+
+### Deposit Locator
+A temporary thing, pressing the blue toolbar button will show nearby deposits and the distance to them in meters. With some triangulation, you can find a deposit's exact location and don't waste time running around trying to find one.
