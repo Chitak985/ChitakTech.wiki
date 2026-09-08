@@ -93,7 +93,13 @@ A battery that degrades over time and reduces its maximum capacity to 0. Can wor
 A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. Note that it will void things if they are not allowed to come in/out.
 
 ### KhemistryISRU
-The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module. Below are the recipe and ISRU configs:
+The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
+
+If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a KhemistryISRU module with that same recipeType as a part module on the kerbal. This disables worker functionality and maintenance.
+
+If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. This also disables worker functionality and maintenance.
+
+Below are the recipe and ISRU configs:
 ```
 KHEMISTRYISRU_RECIPE
 {
@@ -217,13 +223,17 @@ MODULE
 	name = KhemistryISRU
 
     // Load recipes with these parameters
-	recipeType = cooling  // Load with this recipeType. Optional
+	recipeType = cooling  // Load with this recipeType. Can also be kerbalEVA or partEVA. Optional
     recipeSubtype = big  // Load with this recipeSubtype. Optional
     recipeSubsubtype = highHeat  // Load with this recipeSubsubtype. Optional
-    RECIPE_NAMES  // Load recipes wih these names. Ignores all recipe conditions. Optional
+    RECIPE_NAMES  // Load recipes with these names. Ignores all recipe conditions. Optional
     {
         name = Cool Neutronium
     }
+
+    // Only available for partEVA
+    // This would allow the ISRU to use the suit cell additionally to the fluid cell on the part
+    useSuitCell = true
 
     // Recipe multipliers
     recipeMultiplier = 10   // Multiplies all inputs and outputs by this value. Defaults to 1
@@ -248,8 +258,3 @@ MODULE
 
 ### KhemistryKerbal
 Automatically added to a kerbal in StockPatches.cfg, it handles a lot of kerbal-related logic like fluid cells and EVA converters. Also allows to configure the fluid cells on the kerbal.
-
-### KhemistryEVACombinedProcessor
-KhemistryEVAAdvancedISRU but also has a fluid cell to store resources to use for converting.
-
-**WARNING**: The module is planned to be merged into KhemistryISRU at some point.
