@@ -83,6 +83,7 @@ Used to create a part that can carry specific resources. Should only be used for
 - `ResourceMaxAmount`, default 100.0: Maximum amount of resources in `volume` units the cell can carry.
 - `TransferDistance`, default 10.0: Maximum distance in meters from the kerbal the cell can transfer resources to.
 - `SUPPORTED_RESOURCES`: A node with the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
+- `SUPPORTED_RESOURCES_SINGULAR`: `SUPPORTED_RESOURCES` but every resource inside is its own group.
 
 ### KhemistryDegradingBattery
 A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
