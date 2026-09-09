@@ -181,6 +181,27 @@ KHEMISTRYISRU_RECIPE
         amount = 1  // Resource units to consume every recipe. Required
         flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW, often not needed
     }
+    // Material(s) to consume as an input
+    INPUT_MATERIAL
+    {
+        name = Water  // Required, name of the material to use
+        shape = Fluid  // Required, the required shape of the material to accept
+        size = 1  // Required, the exact size of the material to accept
+        amount = 2  // Defaults to 1, the amount of the material to consume, must be >0
+
+        PARAM_REQUIREMENTS  // Optional, any parameter requirements are here
+        {
+            // Value is the parameter to add a requirement for
+            param = test  // Exact string-based match
+            // The following will error out if the parameter is not numeric
+            // The number to compare with is parsed as a double (no expressions)
+            param = M1.0  // More than
+            param = L-2.0  // Less than
+            param = EM0.0  // More than or equal to
+            param = EL-12411  // Less than or equal to
+        }
+    }
+
 	PINPUT_RESOURCE
 	{
 		name = KerbinAir  // Resource to consume every period seconds
@@ -196,7 +217,7 @@ KHEMISTRYISRU_RECIPE
         amount = 0.1  // Resource units outputted at the end of each recipe. Resource units. Required
         dumpExcess = false  // Defaults to false, usually not even used unless the part has a waste output and can choose to store it instead
     }
-	OUTPUT_RESOURCE_MATERIAL
+	OUTPUT_MATERIAL
 	{
 		name = Raw Bloom Iron  // Name of the material to output
 		shape = Bloom  // Shape of the material to output
