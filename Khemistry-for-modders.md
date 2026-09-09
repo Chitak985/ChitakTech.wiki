@@ -226,6 +226,9 @@ KHEMISTRYISRU_RECIPE
 		PARAMS  // Required parameters of the material (unless the material has none)
 		{
 			source = SLaterite  // Each parameter is parameter = value
+			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
+			var = derivedParam*5  // Parameters can use KMathExpr expressions
+			// All parameters are derived/assigned/calculated from top to down
 		}
 		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
 	}
