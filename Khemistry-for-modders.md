@@ -34,7 +34,7 @@ Consists of just two variables, resourceName and ratio. Used for inputs and outp
 ### KhemistryRecipeInfo
 Stores information about a recipe for KEI. Only has variables.
 
-## KEILoader
+### KEILoader
 Loads every recipe and resource in the game when in the main menu. These are then used by the KEI.
 
 ### KhemistryEngineeringInterface
