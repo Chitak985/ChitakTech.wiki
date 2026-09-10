@@ -74,6 +74,42 @@ Loads every recipe and resource in the game when in the main menu. These are the
 ### KhemistryEngineeringInterface
 The KEI window that shows up when clicking a button on the toolbar. Shows resources, recipes, and a bunch of data about them.
 
+### KhemistryMaterial
+A material definition containing its name, allowed shapes, and parameters. Here is a config with a top-level node defining one:
+```
+KHEMISTRY_MATERIAL
+{
+    name = Raw Bloom Iron  // Unique name of the material, used in displays and identification
+    SHAPES
+    {
+        name = Bloom  // List of allowed shapes for the material
+        name = Ingot
+    }
+    PARAMS  // List of the material's parameters and their default values
+    {
+        slag = 18.1  // Parameters can be numbers or strings
+        porosity = 20
+        source = none
+
+        carbon = 0.1
+        phosphorus = 0.05
+        sulfur = 0.03
+        nickel = 0
+        copper = 0
+
+        // Adding DER to the start of a parameter makes it a derived parameter
+        // It is calculated with the KMathExpr after DER before any parameter accessing
+        // They cannot be set but can optionally use "param = DERIVE" to be forcefully derived
+        // Parameters are parsed from top to down so this could make it possible to use
+        //a derived parameter when setting another (all derivable parameters are re-derived
+        //after all assigning is complete)
+        metal = DER100-slag
+        ironMetal = DER100-carbon-phosphorus-sulfur-nickel-copper
+        metallicIron = DERmetal*ironMetal/100
+    }
+}
+```
+
 ## Khemistry Part Modules
 Khemistry has many part modules and they all have a large comment above their class in the source. These often describe how to use them in configs and what exactly they do. If there isn't, look at the notes at the top of the source file. You can see the source in the Source folder of the main repo folder. I'll still explain some below:
 
