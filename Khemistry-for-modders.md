@@ -252,6 +252,7 @@ KHEMISTRYISRU_RECIPE
 		name = Raw Bloom Iron  // Name of the material to output
 		shape = Bloom  // Shape of the material to output
 		size = 0.25x0.20x0.12  // Size of the material to output (usually meters are used for most things, depends on what size format the material suggests)
+		amount = 2  // The output amount (duplicates) of the material, defaults to 1
 		PARAMS  // Required parameters of the material (unless the material has none)
 		{
 			source = SLaterite  // Each parameter is parameter = value
