@@ -361,6 +361,7 @@ KHEMISTRY_RESOURCE_DEPOSIT
     depthUnderground = 50        // How deep the underground part of the deposit is in meters. This is not checked for surfaceOnly. Defaults to 50
     minRadius = 10               // Minimum radius of the deposit in meters. Defaults to 10
     maxRadius = 20               // Maximum radius of the deposit in meters. Defaults to 20
+    model = Mod/coolModel.mu     // The model to use for the deposit. Have a parent DepositRoot object for the center-bottom point of the deposit and put the mesh object as its child.
 }
 ```
 
