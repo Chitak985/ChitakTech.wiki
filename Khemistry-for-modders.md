@@ -24,12 +24,27 @@ The Engineering Interface (KEI) loads all stock ISRU and resources automatically
 
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
+- **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cfg source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
 - **Parameter Comparison Equations**: Equations used for comparing the value of a parameter for things like parameter requirements. They are always set as a value of a parameter config value. The comparisons compare with a constant `double` type number and do not use KMathExpr expressions. Here are the options:
   - `param = test`: Exact string-based match. Only comparison that doesn't require the parameter to be numeric.
   - `param = M1.0`: More than
   - `param = L-2.0`: Less than
   - `param = EM0.0`: More than or equal to
   - `param = EL-12411`: Less than or equal to
+- **General Charging Logic**: Charging format and logic that is common across Khemistry part modules. Here is how it is defined in a config:
+```
+// The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
+CHARGE_CON_NAMES  // If not included, the part will not have charging.
+{
+    name = LVEnergy  // Each value is a resource to consume while charging
+}
+CHARGE_CON_AMOUNTS  // If not included, the part will not have charging.
+{
+    amount = 1  // Each value is how many units to consume of that resource every charging seconds
+}
+chargeRate = 50  // Percent per second to increase the charge by. Defaults to 0, making it impossible to charge.
+chargeDecay = 70  // Percent per second to decrease the charge by if there are no resources to charge with. Defaults to 0, making it impossible to lose any charge.
+```
 
 ### Kerbal Logic (PartModule)
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
@@ -84,6 +99,10 @@ MODULE
 {
 	name = KhemistryISRU
 
+    ConverterName = Cooler  // Name of the converter. Defaults to Converter or Kerbal if type is kerbalEVA
+    StartActionName = Start Cooler  // Name of the converter start button. Defaults to Start working
+    StopActionName = Stop Cooler  // Name of the converter stop button. Defaults to Stop working
+
     // Load recipes with these parameters
 	recipeType = cooling  // Load with this recipeType. Can also be kerbalEVA or partEVA. Optional
     recipeSubtype = big  // Load with this recipeSubtype. Optional
@@ -109,6 +128,7 @@ MODULE
             ...
 	}
 
+	useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell. Defaults to false.
 	// Fields below will error out when set if the ISRU is kerbalEVA or partEVA
 	maxInteractionDistance = 2  // Meters. Defaults to 7. Controls how far away the ISRU can be interacted with.
 	maxDisplayDistance = 2  // Meters. Defaults to 10. Controls how far away the ISRU will show its display fields like recipe progress.
@@ -130,17 +150,13 @@ KHEMISTRYISRU_RECIPE
     // Multiple recipeType, recipeSubtype, and recipeSubsubtype can be included
 
     // Charging
-    // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
-	CHARGE_CON_NAMES  // If not included, the part will not have charging.
-	{
-		name = LVEnergy  // Each value is a resource to consume while charging
-	}
-	CHARGE_CON_AMOUNTS  // If not included, the part will not have charging.
-	{
-		amount = 1  // Each value is how many untis to consume of that resource every charging seconds
-	}
-	chargeRate = 50  // Percent per second to increase the charge by. If not included, the part will not have charging.
-	chargeDecay = 70  // Percent per second to decrease the charge by if no resources to charge with. If not included, the part will not have charging.
+    // Uses General Charging Logic
+
+    // ParallaxContinued-related things
+    PARALLAX_SCATTER  // Multiple nodes are more options of scatters to destroy
+    {
+        name = OakTree  // Name of the scatter required to destroy when using the recipe. This config key can also be named scatter
+    }
 
     // Per-planet and per-biome configuration.
     // name can be a planet and a biome, but ALL sets the parameters for all planets and biomes.
@@ -211,14 +227,7 @@ KHEMISTRYISRU_RECIPE
 
         PARAM_REQUIREMENTS  // Optional, any parameter requirements are here
         {
-            // Value is the parameter to add a requirement for
-            param = test  // Exact string-based match
-            // The following will error out if the parameter is not numeric
-            // The number to compare with is parsed as a double (no expressions)
-            param = M1.0  // More than
-            param = L-2.0  // Less than
-            param = EM0.0  // More than or equal to
-            param = EL-12411  // Less than or equal to
+            param = EM1.0  // Parameter Comparison Equations are used
         }
     }
 
