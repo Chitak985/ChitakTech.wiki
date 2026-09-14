@@ -22,40 +22,24 @@ Most Khemistry resources have a `density` of 0.001 to make each unit be equal to
 ## Khemistry Engineering Interface
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
-## Khemistry Classes and Part Modules
-This includes both part modules (some with configs) and internal classes. Not everything is described however, see the source for more information.
+## Khemistry Config Nodes
+This includes every config used by Khemistry with every supported value:
 
-### KhemistryResourceInfo
-A class that stores information about a resource for KEI. Only has variables.
-
-### KhemistryRecipeIO
-Consists of just two variables, resourceName and ratio. Used for inputs and outputs of a recipe in KEI.
-
-### KhemistryRecipeInfo
-Stores information about a recipe for KEI. Only has variables.
-
-### KEILoader
-Loads every recipe and resource in the game when in the main menu. These are then used by the KEI.
-
-### KhemistryEngineeringInterface
-The KEI window that shows up when clicking a button on the toolbar. Shows resources, recipes, and a bunch of data about them.
-
-### KShared
-Used for many GUI windows, it has a variety of static helper functions, and a lot of variables to store loaded data like deposits and recipes.
-
-### KhemistryKerbal
-Automatically added to a kerbal in StockPatches.cfg, it handles a lot of kerbal-related logic like fluid cells and EVA converters. Also allows to configure the fluid cells on the kerbal.
-
-Here is the config for it:
+### Kerbal Logic (PartModule)
+Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
 ```
 MODULE
 {
     name = KhemistryKerbal
     SUIT_CELL  // Configure the resource suit cell
     {
-        maxAmount = 5.0  // Maximum total resource amount in resource units
-        transferDistance = 2.0  // Maximum transfer distance in meters
-        SUPPORTED_RESOURCES  // Supported resources by the cell
+        maxAmount = 5.0  // Maximum total resource amount in resource units, defaults to 0
+        transferDistance = 2.0  // Maximum transfer distance in meters, defaults to 10
+
+        // Supported resources by the cell
+        // Multiple nodes can create resource groups
+        // Empty nodes are ignored
+        SUPPORTED_RESOURCES
         {
             name = GSOre
             name = GSWaste1
@@ -64,13 +48,13 @@ MODULE
     }
     MATERIAL_SUIT_CELL  // Configure the material suit cell
     {
-        volume = 0.01  // Maximum stored volume in meters cubed
-        transferDistance = 2.0  // Maximum transfer distance in meters
+        volume = 0.01  // Maximum stored volume in meters cubed, defaults to 0
+        transferDistance = 2.0  // Maximum transfer distance in meters, defaults to 2
         ALLOWED_MATERIAL  // A supported material by the cell
         {
-            name = Lodestone
+            name = Lodestone  // Required, name of the allowed material
             SUPPORTED_SHAPES  // The supported shapes of the material
-            {
+            {  // Empty nodes are skipped
                 name = Sphere
             }
         }
@@ -78,14 +62,12 @@ MODULE
 }
 ```
 
-### KhemistryISRU
-The ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
+### ISRU (PartModule)
+KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
 
 If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a KhemistryISRU module with that same recipeType as a part module on the kerbal. This disables worker functionality and maintenance.
 
 If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. This also disables worker functionality and maintenance.
-
-Below is an example ISRU config:
 
 ```
 MODULE
@@ -124,11 +106,8 @@ MODULE
 }
 ```
 
-### KhemistryISRUBiomeConfig
-Stores data from the BIOME_CONFIG node used in the config of a KhemistryISRU recipe.
-
-### KhemistryISRURecipe
-Recipe used and loaded by KhemistryISRU. Here is the config it uses:
+### ISRU Recipe (Top Level Node)
+Recipe used and loaded by KhemistryISRU.
 
 ```
 KHEMISTRYISRU_RECIPE
@@ -214,6 +193,7 @@ KHEMISTRYISRU_RECIPE
     // Material(s) to consume as an input
     INPUT_MATERIAL
     {
+        id = mat1  // The unique ID of the node. Used to access variables from it. Not defining this will make the input material hidden.
         name = Water  // Required, name of the material to use
         shape = Fluid  // Required, the required shape of the material to accept
         size = 1  // Required, the exact size of the material to accept
@@ -258,6 +238,7 @@ KHEMISTRYISRU_RECIPE
 			source = SLaterite  // Each parameter is parameter = value
 			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
 			var = derivedParam*5  // Parameters can use KMathExpr expressions
+			cool = (INMAT:mat1:amount)*2  // This accesses a variable "amount" from INPUT_MATERIAL with id "mat1"
 			// All parameters are derived/assigned/calculated from top to down
 		}
 		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
@@ -274,10 +255,8 @@ KHEMISTRYISRU_RECIPE
 }
 ```
 
-### KhemistryAdvancedStorage
+### AdvancedStorage (PartModule)
 A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. Note that it will void things if they are not allowed to come in/out.
-
-Here is an example config:
 
 ```
 MODULE
@@ -327,7 +306,7 @@ MODULE
 }
 ```
 
-### KhemistryFluidCell
+### FluidCell (PartModule)
 Used to create a part that can carry specific resources. Should only be used for EVA-related items.
 
 - `ResourceMaxAmount`, default 100.0: Maximum amount of resources in `volume` units the cell can carry.
@@ -335,22 +314,23 @@ Used to create a part that can carry specific resources. Should only be used for
 - `SUPPORTED_RESOURCES`: A node with the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
 - `SUPPORTED_RESOURCES_SINGULAR`: `SUPPORTED_RESOURCES` but every resource inside is its own group.
 
-### KhemistryMaterialStorage
+### MaterialStorage (PartModule)
 Stores material instances like KhemistryAdvancedStorage, but lacks many of its features.
 
-### KhemistryDegradingBattery
+### DegradingBattery (PartModule)
 A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
 
 **WARNING**: This module will soon be merged into KhemistryAdvancedStorage and KhemistryFluidCell and removed.
 
-### KhemistryDeposit
-Shared data for KhemistryUDeposit and KhemistryGDeposit, it contains variables and functions used in both. Also, deposit generation does not save biomes as they aren't needed anywhere other than placing the deposit at the correct position.
-Example deposit config:
+### Deposit Definition (Top Level Node)
+Defines what is essentially a point with resources, size, and a model.
+
 ```
 KHEMISTRY_RESOURCE_DEPOSIT
 {
     type = surface               // Can be surface (surface and underground deposit), surfaceOnly (only surface deposit), or underground (only underground deposit). Will fail to load if this is not defined.
     render = true                // Only checked for surface and surfaceOnly, this will render a model at where the deposit is if true. Defaults to false.
+    model = Mod/coolModel.mu     // The model to use for the deposit. It must have a parent DepositRoot object for the center-bottom point of the deposit and put the mesh object as its child.
     maxAmount = 10               // Maximum amount of deposits allowed. Defaults to 10.
     minAmount = 5                // Minimum amount of deposits allowed. Defaults to 5.
     body = Kerbin                // What celestial body the deposit is located on. Will fail to load if this is not defined.
@@ -362,24 +342,12 @@ KHEMISTRY_RESOURCE_DEPOSIT
     depthUnderground = 50        // How deep the underground part of the deposit is in meters. This is not checked for surfaceOnly. Defaults to 50
     minRadius = 10               // Minimum radius of the deposit in meters. Defaults to 10
     maxRadius = 20               // Maximum radius of the deposit in meters. Defaults to 20
-    model = Mod/coolModel.mu     // The model to use for the deposit. Have a parent DepositRoot object for the center-bottom point of the deposit and put the mesh object as its child.
 }
 ```
 
-### KhemistryUDeposit
-The underground version of a KhemistryDeposit, created with deposit type `underground`. Has a start depth and a function to see if a depth is inside of it. One of these is also added as a pair to a `surface` type deposit.
+### Material Definition (Top Level Node)
+A material definition containing its name, allowed shapes, and parameters.
 
-### KhemistryGDeposit
-The aboveground version of a KhemistryDeposit, created with deposit type `surface` and `surfaceOnly`. Has a function to see if a depth is inside of it, but it is different from the underground deposit as this one does not have a start depth. It also has a variable for a pair underground deposit used by a `surfaceOnly` type deposit.
-
-### KMathExpr
-A static class that parses and verifies mathematical expressions used in various places.
-
-### KSharedMainMenu
-Like KShared but loads all deposit definitions, materials, recipes, and other data that can be accessed after the entire game loads.
-
-### KhemistryMaterial
-A material definition containing its name, allowed shapes, and parameters. Here is a config with a top-level node defining one:
 ```
 KHEMISTRY_MATERIAL
 {
@@ -423,8 +391,16 @@ KHEMISTRY_MATERIAL
 }
 ```
 
-### KhemistryMaterialInstance
-An instance of a KhemistryMaterial that has set parameters, size, volume, amount, and a specific shape. It can be stored in KhemistryMaterialStorage.
+### Parallax Tree Scatter Entry (Top Level Node)
+An entry for Khemistry that defines a ParallaxContinued tree scatter. Used for chopping down trees and other interactions.
 
-### KhemistryRuntimeData
-A class containing various runtime data for KhemistryISRU's conditions.
+```
+// Good idea to have this NEEDS
+KHEMISTRY_PARALLAX_TREE:NEEDS[ParallaxContinued]
+{
+    body = Kerbin  // Body the tree spawns on
+    scatter = OakTree  // Name of the tree
+    trunkRadius = 1.3384  // Radius in meters of the trunk
+    trunkHeight = 19.224249  // Height in meters of the trunk
+}
+```
