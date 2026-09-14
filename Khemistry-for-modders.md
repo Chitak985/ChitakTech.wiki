@@ -328,10 +328,20 @@ MODULE
 ### FluidCell (PartModule)
 Used to create a part that can carry specific resources. Should only be used for EVA-related items.
 
-- `ResourceMaxAmount`, default 100.0: Maximum amount of resources in `volume` units the cell can carry.
-- `TransferDistance`, default 10.0: Maximum distance in meters from the kerbal the cell can transfer resources to.
-- `SUPPORTED_RESOURCES`: A node with the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
-- `SUPPORTED_RESOURCES_SINGULAR`: `SUPPORTED_RESOURCES` but every resource inside is its own group.
+```
+MODULE
+{
+    name = KhemistryFluidCell
+    ResourceMaxAmount = 75.0  // Default is 100.0. Maximum amount of resources in volume units the cell can carry.
+    TransferDistance = 5.0  // Default is 10.0. Maximum distance in meters from the kerbal the cell can transfer resources to.
+    // A node with the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
+    SUPPORTED_RESOURCES
+    {
+
+    }
+    SUPPORTED_RESOURCES_SINGULAR`: `SUPPORTED_RESOURCES` but every resource inside is its own group.
+}
+```
 
 ### MaterialStorage (PartModule)
 Stores material instances like KhemistryAdvancedStorage, but lacks many of its features.
