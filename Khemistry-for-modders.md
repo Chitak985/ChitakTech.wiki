@@ -334,17 +334,42 @@ MODULE
     name = KhemistryFluidCell
     ResourceMaxAmount = 75.0  // Default is 100.0. Maximum amount of resources in volume units the cell can carry.
     TransferDistance = 5.0  // Default is 10.0. Maximum distance in meters from the kerbal the cell can transfer resources to.
-    // A node with the allowed resources, represented by `name` values. This is the internal `name` value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
+    // A node with the allowed resources, represented by name values. This is the internal name value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
     SUPPORTED_RESOURCES
     {
-
+        name = Uranium238
+        name = Uranium235
     }
-    SUPPORTED_RESOURCES_SINGULAR`: `SUPPORTED_RESOURCES` but every resource inside is its own group.
+    SUPPORTED_RESOURCES_SINGULAR  // Every resource in this is its own SUPPORTED_RESOURCES group
+    {
+        name = UltradenseXenonGas
+    }
 }
 ```
 
 ### MaterialStorage (PartModule)
 Stores material instances like KhemistryAdvancedStorage, but lacks many of its features.
+
+```
+MODULE
+{
+	name = KhemistryMaterialStorage
+	volume = 0.21  // Volume often in meters cubed, taken up by the outVolume outputs from ISRU
+	SUPPORTED_NAMES  // Supported material names for storage, required and can only be one of them
+	{  // Empty will record no material names and error out
+		name = Raw Bloom Iron
+		name = Iron-Nickel-Copper Alloy
+	}
+	SUPPORTED_SHAPES  // Supported material shapes for storage, required and can only be one of them
+	{  // Empty will record no material shapes and error out
+		name = Bloom
+	}
+	PARAM_REQUIREMENTS  // Parameter requirements of the material, optional
+	{  // Empty node will error out
+		param = EM1.0  // Parameter Comparison Equations are used
+	}
+}
+```
 
 ### DegradingBattery (PartModule)
 A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
@@ -380,13 +405,13 @@ A material definition containing its name, allowed shapes, and parameters.
 ```
 KHEMISTRY_MATERIAL
 {
-    name = Raw Bloom Iron  // Unique name of the material, used in displays and identification
-    SHAPES
-    {
-        name = Bloom  // List of allowed shapes for the material
+    name = Raw Bloom Iron  // Required unique name of the material, used in displays and identification
+    SHAPES  // List of allowed shapes for the material, errors out if not present
+    {  // Empty node causes no shapes to be added and errors out
+        name = Bloom
         name = Ingot
     }
-    PARAMS  // List of the material's parameters and their default values
+    PARAMS  // List of the material's parameters and their default values, optional if material has no parameters
     {
         slag = 18.1  // Parameters can be numbers or strings
         porosity = 20
@@ -409,11 +434,11 @@ KHEMISTRY_MATERIAL
         metallicIron = DERmetal*ironMetal/100
     }
     
-    // Parameter merging equations for contaminated MaterialStorage material merges
+    // Parameter merging equations for contaminated MaterialStorage material merges, optional
     PARAM_MERGING
     {
         copper = copper*2+copperO+amountO  // Parameters, amount, and volume of the other material can be accessed with an O at the end
-        metal = DERIVE  // Forcefully derive a parameter at this point
+        metal = DERIVE  // Forcefully derive a parameter at this point instead of at the end
         // No merging equation defaults to averaging
         // ((param*amount)+(paramO*amountO))/(amount+amountO)
     }
