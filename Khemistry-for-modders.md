@@ -23,7 +23,13 @@ Most Khemistry resources have a `density` of 0.001 to make each unit be equal to
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
 ## Khemistry Config Nodes
-This includes every config used by Khemistry with every supported value:
+This includes every config used by Khemistry with every supported value. Some important things to know:
+- **Parameter Comparison Equations**: Equations used for comparing the value of a parameter for things like parameter requirements. They are always set as a value of a parameter config value. The comparisons compare with a constant `double` type number and do not use KMathExpr expressions. Here are the options:
+  - `param = test`: Exact string-based match. Only comparison that doesn't require the parameter to be numeric.
+  - `param = M1.0`: More than
+  - `param = L-2.0`: Less than
+  - `param = EM0.0`: More than or equal to
+  - `param = EL-12411`: Less than or equal to
 
 ### Kerbal Logic (PartModule)
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
@@ -56,6 +62,10 @@ MODULE
             SUPPORTED_SHAPES  // The supported shapes of the material
             {  // Empty nodes are skipped
                 name = Sphere
+            }
+            PARAM_REQUIREMENTS  // Parameter requirements of the material, optional
+            {  // Empty nodes are skipped
+                param = EM1.0  // Parameter Comparison Equations are used
             }
         }
     }
