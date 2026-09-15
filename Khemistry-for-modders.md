@@ -25,6 +25,16 @@ The Engineering Interface (KEI) loads all stock ISRU and resources automatically
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
 - **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cfg source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
+- **General Expressions**: These expressions are used in most places. They are simple strings but anything in square brackets is parsed as a KMathExpr expression. Below are some examples:
+```
+param = string[2*2+param]
+amount = [inputAmount*2]
+size = Radius-[radius*2]
+outVolume = [PI*Pow(radius,2)*height]
+derivedParam = DER[amount*volume]
+mergeParam = [(mergeParam*amount)+(mergeParamO*amountO)]
+radius = [(INMAT:main:radius)*2]
+```
 - **Parameter Comparison Equations**: Equations used for comparing the value of a parameter for things like parameter requirements. They are always set as a value of a parameter config value. The comparisons compare with a constant `double` type number and do not use KMathExpr expressions. Here are the options:
   - `param = test`: Exact string-based match. Only comparison that doesn't require the parameter to be numeric.
   - `param = M1.0`: More than
