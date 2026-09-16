@@ -1,4 +1,4 @@
-# AdvancedStorage
+# KhemistryAdvancedStorage
 
 A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, and results when either of the previous conditions are not satisfied.
 
@@ -8,11 +8,11 @@ Do not combine with RESOURCE nodes adding a storage-supported resource as the mo
 
 ## Internal Function
 
-`KhemistryAdvancedStorage` stores contents in a private resource-name/amount dictionary.
+It stores contents in a private resource-name/amount dictionary.
 It does not create `PartResource` tanks or stock resource bars. Its existing Contents
 display remains available; mass and cost include the stored resources.
 
-KhemistryISRU vessel transfers and AdvancedStorage charging/passive consumption use
+`KhemistryISRU` vessel transfers and AdvancedStorage charging/passive consumption use
 the internal network, with ordinary KSP tanks as fallback. Suit and fluid-cell nearby
 selectors can directly transfer to/from AdvancedStorage. EVA converters retain their
 existing suit/held-cell routing; this does not grant automatic access to nearby vessels.
@@ -69,6 +69,8 @@ broker adapter against small KSP/Unity doubles. It checks conservation, shared
 capacity, transfer rates, save/load and legacy migration, stale selectors, exact
 rollback, stock input/output routing, shared output reservations, and broker binding.
 It does not substitute for a KSP flight test or simulate the complete stock converter.
+
+## Config
 
 ```
 MODULE
