@@ -11,10 +11,12 @@ If you want to look through the current part list, use the configs in Khemistry/
 Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
 ## Storage
-Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. Such parts will void any resources that come in unless the storage is turned on, so be careful. The ones that can store different resources but not in a shared volume will void any resource other than the currently selected, so you should click the green arrow next to the unselected resources to prevent other parts from trying to fill them. Some parts use B9 part switch storage or stock resource storage and it works perfectly fine without any voiding or other problems.
+Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. These won't work with non-Khemistry engines and some other things that check part contents directly.
+
+Most other Khemistry parts use B9 Part Switch, however the selected resource for storage can only be configured when launching the vessel.
 
 ## Materials
-Materials are the main way Khemistry tracks properties of complicated resources. They have an entire resource system dedicated to producing and storing them, so they won’t work with stock resources or unsupported mods.
+Materials are the main way Khemistry tracks properties of complicated resources. They have an entire resource system dedicated to producing and storing them, so they won’t work with stock resources or unsupported mods. They also use KhemistryMaterialStorage and the Kerbal material suit cell for storage.
 
 They can have shapes, sizes, and internal parameters that make them different from other material instances. If you have KhemistryConstructionOverhaul installed, they are almost always used in construction.
 
