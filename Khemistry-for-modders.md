@@ -22,6 +22,88 @@ Most Khemistry resources have a `density` of 0.001 to make each unit be equal to
 ## Khemistry Engineering Interface
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
+## Khemistry Live Debug Tool for Codex
+
+This development tool connects Codex to the KSP test instance at
+`C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
+
+- `Khemistry.DebugBridge.dll` runs inside KSP and accesses KSP, Unity, Khemistry, and
+  Parallax on Unity's main thread.
+- `KhemistryDebugMcp.exe` is a local MCP server used by the `khemistry-debug` Codex
+  plugin. It never loads KSP assemblies itself.
+
+The programs communicate through a per-process Windows named pipe. On startup, the
+bridge writes a discovery file containing a random 256-bit session token to
+`%TEMP%\khemistry-debug-session.json`. The pipe accepts only the current session's
+token. The discovery file is removed when the bridge shuts down normally and stale
+files are safely rejected when no matching pipe exists.
+
+The bridge is a separate development DLL under `Khemistry\Debug\Plugins`. That folder
+is ignored by the repository's normal `Debug/` ignore rule, so the bridge is present in
+the symlinked test GameData but is not included in ordinary source commits or release
+packages. Remove that folder to disable all in-game debug access.
+
+### Build and update
+
+Run from PowerShell:
+
+```powershell
+& .\Tools\Install-KhemistryDebugTool.ps1
+```
+
+The script builds the regular Khemistry DLL, builds and installs the bridge into the
+symlinked mod, builds the MCP server, and updates the already-scaffolded personal plugin
+at `%USERPROFILE%\plugins\khemistry-debug`.
+
+After changing the MCP tool definitions or plugin files, reinstall the plugin and start
+a new Codex task so the new server definition is loaded. Changes confined to the KSP
+bridge require restarting KSP because Unity does not unload assemblies.
+
+### Available operations
+
+- Check/launch the configured KSP instance and read its current scene.
+- List loaded parts and stable part flight IDs/module indexes.
+- Inspect stock resources plus AdvancedStorage, fluid cells, material storage, kerbal
+  suit cells, and Khemistry converters.
+- Select a recipe and turn on/start/stop a converter.
+- Run a bounded converter observation that captures state before and after plus recent
+  Khemistry log messages.
+- Enumerate nearest active Parallax collider instances, including exact scatter name,
+  generated scale, position index, quad ID, distance, and collider state.
+- Read recent KSP logs and request screenshots.
+
+All KSP object access is queued and executed by `Update()` on Unity's main thread. A
+command times out after 30 seconds if the game is frozen or the main thread is blocked.
+Individual converter tests are capped at three minutes.
+
+### Recommended workflow
+
+1. Use `status`; use `launch_ksp` if necessary.
+2. Load a dedicated test save and flight. Main-menu inspection correctly reports that
+   no active vessel exists.
+3. Use `list_parts`, then pass its `flightId` and module `index` to inspection or action
+   tools.
+4. Inspect before invoking a state-changing tool.
+5. Use `run_converter_test` for repeatable converter checks, then inspect storage and
+   logs. Capture a screenshot when visual state matters.
+
+The bridge does not currently click stock UI, load a save from the main menu, teleport
+vessels, edit arbitrary fields, execute arbitrary C#, or shut down KSP. Those omissions
+keep the first version bounded and prevent accidental damage to normal saves. Full
+flight setup can be added later as named, allowlisted test scenarios rather than as a
+general remote console.
+
+### Troubleshooting
+
+- If `status` reports no bridge, confirm
+  `GameData\Khemistry\Debug\Plugins\Khemistry.DebugBridge.dll` exists and restart KSP.
+- If KSP exits while loading, inspect `KSP.log` for `[Khemistry Debug]` or assembly-loader
+  errors and verify that the bridge was built against the same test instance.
+- If Codex does not show the tools, reinstall `khemistry-debug@personal` and start a new
+  task. MCP tools are discovered when the task starts.
+- A stale `%TEMP%\khemistry-debug-session.json` can be deleted while KSP is closed; the
+  next launch recreates it.
+
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
 - **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cfg source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
@@ -258,6 +340,7 @@ KHEMISTRYISRU_RECIPE
     }
 	OUTPUT_MATERIAL
 	{
+		id = mat1  // The unique ID of the node. Used to access variables from it. Not defining this will make the output material hidden.
 		name = Raw Bloom Iron  // Name of the material to output
 		shape = Bloom  // Shape of the material to output
 		size = 0.25x0.20x0.12  // Size of the material to output (usually meters are used for most things, depends on what size format the material suggests)
@@ -268,13 +351,19 @@ KHEMISTRYISRU_RECIPE
 			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
 			var = derivedParam*5  // Parameters can use KMathExpr expressions
 			cool = (INMAT:mat1:amount)*2  // This accesses a variable "amount" from INPUT_MATERIAL with id "mat1"
+			cool = (OUTMAT:mat1:amount)*2  // This accesses a variable "amount" from OUTPUT_MATERIAL with id "mat1"
 			// All parameters are derived/assigned/calculated from top to down
 		}
 		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
 	}
 
     // Other variables
-    recipeTime = 100  // Seconds to complete one recipe. Required
+
+    // Seconds to complete one recipe. Required
+    // This is actually a General Expression with no variables other than the
+    // INMAT and OUTMAT variable import syntax
+    recipeTime = [100+(INMAT:mat1:amount)*2]
+
     useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell.
     controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Controls where the control buttons will show up. Defaults to PAW
     workersEngineers = 2  // Engineer Kerbals to operate the ISRU. Defaults to 0
@@ -285,7 +374,58 @@ KHEMISTRYISRU_RECIPE
 ```
 
 ### AdvancedStorage (PartModule)
-A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, results when either of the previous conditions are not satisfied, and maximum input/output rates, however the latter is not yet implemented. Note that it will void things if they are not allowed to come in/out.
+A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, and results when either of the previous conditions are not satisfied.
+
+Rates `maxInputRate` and `maxOutputRate` are aggregate units per second across all resource names and callers, evaluated per physics tick; a negative rate means unlimited.
+
+Do not combine with RESOURCE nodes adding a storage-supported resource as the module will treat them as its legacy version and error out a lot trying to load it. Unrelated tanks remain unchanged and are perfectly fine.
+
+**Code-related information:**
+
+`KhemistryAdvancedStorage` stores contents in a private resource-name/amount dictionary.
+It does not create `PartResource` tanks or stock resource bars. Its existing Contents
+display remains available; mass and cost include the stored resources.
+
+KhemistryISRU vessel transfers and AdvancedStorage charging/passive consumption use
+the internal network, with ordinary KSP tanks as fallback. Suit and fluid-cell nearby
+selectors can directly transfer to/from AdvancedStorage. EVA converters retain their
+existing suit/held-cell routing; this does not grant automatic access to nearby vessels.
+
+Module API:
+
+- `GetStoredResources()` returns a copy of the dictionary.
+- `GetStoredAmount(name)` reads actual contents, even when blocked.
+- `GetAvailableAmount(name)` and `GetAvailableSpace(name, fillAmount = 1)` include
+  current state, rates and capacity restrictions.
+- `TakeResource(name, amount)` and `PutResource(name, amount)` return positive units moved.
+- `RequestStoredResource(name, signedAmount)` follows KSP's sign convention: positive
+  consumes, negative produces; its return has the same sign as the actual transfer.
+
+For vessel-wide access use
+`KhemistryResourceNetwork.Request(part, name, signedAmount, flowMode)`. It checks
+same-vessel connectivity, NO_FLOW/crossfeed restrictions, visits internal containers
+in resource-priority order, then lets KSP handle any remainder in ordinary tanks.
+Callers needing an immediate all-or-nothing transaction may supply a
+`List<KhemistryResourceNetwork.Transfer>` and call `Rollback(list)` on failure.
+Rollback returns each transfer to its exact source and refunds its rate allowance.
+Do not retain rollback lists across frames or roll back a successful transaction.
+
+A flight addon wraps the default `IResourceBroker` used by stock `BaseConverter` /
+`ResourceConverter`. Their normal recipe input and output operations can then read,
+consume, and fill internal AdvancedStorage, subject to the same access restrictions.
+No placeholder, hidden, or temporary stock tanks are created. Normal stock tanks
+continue to work through the original broker.
+
+Shared capacity/rate quotas are reserved across a converter's resource names to keep
+one output from taking another's promised space. This is conservative: uneven
+multi-output recipes may run more slowly than an optimally allocated container.
+
+This is **not** a global patch of `Part.RequestResource`. Engines, stock transfer UI,
+stock catalyst/requirement checks that read tank totals directly, unloaded/background
+simulation, and mods using their own brokers are not automatically integrated. Other
+mods can explicitly use the public APIs above. The bridge leaves custom brokers alone
+and logs an error if the expected KSP broker fields are unavailable.
+
 
 ```
 MODULE
@@ -313,6 +453,12 @@ MODULE
 		name = LiquidFuel      // If it isn't present, the part will error out and the storage will not show up.
 		name = Oxidizer
 		name = MonoPropellant
+	}
+
+	STORED_RESOURCE  // A preloaded resource set after spawning the part
+	{
+		name = O2
+		amount = 1
 	}
 
 	PASSIVE_CON_NAMES          // Resources used for passive consumption. Not required if passive consumption is disabled
