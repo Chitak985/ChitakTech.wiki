@@ -104,6 +104,32 @@ general remote console.
 - A stale `%TEMP%\khemistry-debug-session.json` can be deleted while KSP is closed; the
   next launch recreates it.
 
+## Khemistry Construction Overhaul
+Parts can require stored KSC materials with the same matching fields as an ISRU
+`INPUT_MATERIAL` (but without an `id`):
+
+```cfg
+MODULE
+{
+  name = KhemistryPart
+  MATERIAL_COST
+  {
+    name = Wood
+    shape = Log
+    size = none
+    amount = 2
+    PARAM_REQUIREMENTS
+    {
+      radius = EM0.5
+    }
+  }
+}
+```
+
+`PARAMS` may be used as an alias for `PARAM_REQUIREMENTS`. Add
+`KhemistryMaterialGeneratorPart` to a sender part and set `MaterialMaxVolume` to
+the maximum cubic metres it can deliver to the KSC per activation.
+
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
 - **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cfg source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
