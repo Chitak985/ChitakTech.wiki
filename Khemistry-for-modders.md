@@ -105,6 +105,13 @@ general remote console.
   next launch recreates it.
 
 ## Khemistry Construction Overhaul
+
+KhemistryConstructionOverhaul keeps a per-save KSC material ledger alongside its
+ordinary construction-resource balances. The ledger stores full
+`KhemistryMaterialInstance` objects, including shape, size, per-unit volume, amount,
+and parameters. It has no capacity or material restrictions. Exact stacks use the
+normal material merge; the contaminated merge is never used at the KSC.
+
 Parts can require stored KSC materials with the same matching fields as an ISRU
 `INPUT_MATERIAL` (but without an `id`):
 
@@ -126,9 +133,29 @@ MODULE
 }
 ```
 
-`PARAMS` may be used as an alias for `PARAM_REQUIREMENTS`. Add
-`KhemistryMaterialGeneratorPart` to a sender part and set `MaterialMaxVolume` to
-the maximum cubic metres it can deliver to the KSC per activation.
+`name`, `shape`, and `size` must match. `amount` defaults to 1 and must be a positive
+integer. `PARAMS` may be used as an alias for `PARAM_REQUIREMENTS`; parameter
+conditions are checked even though they are intentionally omitted from the player-facing
+shortage message. A failed check reports `Missing [amount] of [name] with shape [shape]!`.
+Resource and material costs are validated before either ledger is changed,
+so a failed rollout does not partially charge the player.
+
+Use the material sender to move materials from any `KhemistryMaterialStorage` on its
+active vessel into the KSC ledger:
+
+```cfg
+MODULE
+{
+    name = KhemistryMaterialGeneratorPart
+    MaterialMaxVolume = 5.0  // Maximum amount * per-unit volume sent per activation, in m³
+}
+```
+
+The vessel must remain landed or splashed on the home body. Only whole material units
+are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`.
+The stock `batteryPack` receives this module from KhemistryConstructionOverhaul's stock
+patch. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario
+and restored using the same serialization as `KhemistryMaterialStorage`.
 
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
@@ -324,7 +351,9 @@ KHEMISTRYISRU_RECIPE
             maxInteractionDistanceMul = 1.0  // Multiplies maxInteractionDistance
             maxDisplayDistanceMul = 1.0  // Multiplies maxDisplayDistance
 
-			// This can also include input and output nodes to add to the recipe
+			// INPUT_RESOURCE and OUTPUT_RESOURCE nodes here are enabled only while
+            // this biome config is active. Crossing into another biome removes them and
+            // fully resets the converter like a forced VOID powerfail.
 		}
 	}
     // No INPUT_RESOURCE nodes means the converter makes things out of nothing
@@ -375,9 +404,9 @@ KHEMISTRYISRU_RECIPE
 		{
 			source = SLaterite  // Each parameter is parameter = value
 			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
-			var = derivedParam*5  // Parameters can use KMathExpr expressions
-			cool = (INMAT:mat1:amount)*2  // This accesses a variable "amount" from INPUT_MATERIAL with id "mat1"
-			cool = (OUTMAT:mat1:amount)*2  // This accesses a variable "amount" from OUTPUT_MATERIAL with id "mat1"
+			var = [derivedParam*5]  // Square brackets insert a KMathExpr result into the string
+			inputAmount = [(INMAT:mat1:amount)*2]  // Accesses amount from INPUT_MATERIAL id "mat1"
+			outputAmount = [(OUTMAT:mat1:amount)*2]  // Accesses amount from OUTPUT_MATERIAL id "mat1"
 			// All parameters are derived/assigned/calculated from top to down
 		}
 		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
@@ -402,7 +431,7 @@ KHEMISTRYISRU_RECIPE
 ### AdvancedStorage (PartModule)
 A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, and results when either of the previous conditions are not satisfied.
 
-See more here: https://github.com/Chitak985/khemistry/wiki/PartModule:-AdvancedStorage
+See more here: https://github.com/Chitak985/khemistry/wiki/%5BPartModule%5D-KhemistryAdvancedStorage
 
 ### FluidCell (PartModule)
 Used to create a part that can carry specific resources. Should only be used for EVA-related items.
@@ -503,23 +532,23 @@ KHEMISTRY_MATERIAL
         copper = 0
 
         // Adding DER to the start of a parameter makes it a derived parameter
-        // It is calculated with the KMathExpr after DER before any parameter accessing
+        // Each bracketed expression after DER is evaluated before the parameter is accessed
         // They cannot be set but can optionally use "param = DERIVE" to be forcefully derived
         // Parameters are parsed from top to down so this could make it possible to use
         //a derived parameter when setting another (all derivable parameters are re-derived
         //after all assigning is complete)
-        metal = DER100-slag
-        ironMetal = DER100-carbon-phosphorus-sulfur-nickel-copper
-        metallicIron = DERmetal*ironMetal/100
+        metal = DER[100-slag]
+        ironMetal = DER[100-carbon-phosphorus-sulfur-nickel-copper]
+        metallicIron = DER[metal*ironMetal/100]
     }
     
     // Parameter merging equations for contaminated MaterialStorage material merges, optional
     PARAM_MERGING
     {
-        copper = copper*2+copperO+amountO  // Parameters, amount, and volume of the other material can be accessed with an O at the end
+        copper = [copper*2+copperO+amountO]  // Parameters, amount, and volume of the other material can be accessed with an O at the end
         metal = DERIVE  // Forcefully derive a parameter at this point instead of at the end
         // No merging equation defaults to averaging
-        // ((param*amount)+(paramO*amountO))/(amount+amountO)
+        // [((param*amount)+(paramO*amountO))/(amount+amountO)]
     }
 }
 ```

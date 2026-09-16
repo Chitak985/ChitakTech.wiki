@@ -22,6 +22,12 @@ They can have shapes, sizes, and internal parameters that make them different fr
 
 Some parts can output materials with configurable size, shape, and parameters to be able to match the specific requirements the mod sometimes requests. Note that these adjustments usually change the inputs and byproduct outputs of the converter.
 
+With KhemistryConstructionOverhaul, a material sender can deliver whole material
+instances from vessel `KhemistryMaterialStorage` modules to an unlimited, per-save KSC
+material ledger. VAB material costs match the stored material's name, shape, size, and
+configured parameter requirements. The KSC combines only exactly matching stacks and
+never performs contaminated material merges.
+
 ## EVA
 The kerbal can now do much more things on EVA, such as storing and moving resources around, doing some recipes, and mining.
 
