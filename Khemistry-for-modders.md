@@ -169,6 +169,7 @@ outVolume = [PI*Pow(radius,2)*height]
 derivedParam = DER[amount*volume]
 mergeParam = [(mergeParam*amount)+(mergeParamO*amountO)]
 radius = [(INMAT:main:radius)*2]
+radius2 = [(SETTING:radius)+2/3]
 ```
 - **Parameter Comparison Equations**: Equations used for comparing the value of a parameter for things like parameter requirements. They are always set as a value of a parameter config value. The comparisons compare with a constant `double` type number and do not use KMathExpr expressions. Here are the options:
   - `param = test`: Exact string-based match. Only comparison that doesn't require the parameter to be numeric.
@@ -296,6 +297,21 @@ KHEMISTRYISRU_RECIPE
 
     // Charging
     // Uses General Charging Logic
+
+    // Settings
+    // These are configurable variables by the player in a selector menu.
+    // Can be used in General Expressions with (SETTING:varName)
+    SETTING
+    {
+        name = Radius  // name of the setting, shown in selector as "{name}: {value}"
+        min = 1  // default to 0, minimum value of the setting
+        max = 2  // default to 100, maximum value of the setting
+        mul1 = 2  // default to 10, multiplier of the second amount changer button
+        mul2 = 5  // default to 100, multiplier of the third (right-most or left-most) amount changer button
+        default = 1  // default to min, default value of the setting
+        step = 0.1  // default to 1, step used by the amount changing buttons
+        var = radius  // the variable name to use for the setting, must be alphanumeric
+    }
 
     // ParallaxContinued-related things
     PARALLAX_SCATTER  // Multiple nodes are more options of scatters to destroy
