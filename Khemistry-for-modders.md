@@ -159,7 +159,7 @@ and restored using the same serialization as `KhemistryMaterialStorage`.
 
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
-- **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cfg source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
+- **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cs source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
 - **General Expressions**: These expressions are used in most places. They are simple strings but anything in square brackets is parsed as a KMathExpr expression. Below are some examples:
 ```
 param = string[2*2+param]
@@ -382,7 +382,7 @@ KHEMISTRYISRU_RECIPE
     // Material(s) to consume as an input
     INPUT_MATERIAL
     {
-        id = mat1  // The unique ID of the node. Used to access variables from it. Not defining this will make the input material hidden.
+        id = mat1  // Optional unique ID used to access this material through INMAT expressions. Without an ID, the material is still consumed but cannot be referenced by INMAT.
         name = Water  // Required, name of the material to use
         shape = Fluid  // Required, the required shape of the material to accept
         size = 1  // Required, the exact size of the material to accept
@@ -399,10 +399,10 @@ KHEMISTRYISRU_RECIPE
 		name = KerbinAir  // Resource to consume every period seconds
 		amount = 0.043  // Amount of the resource in resource units to consume every period seconds
 		period = 1  // Consume the resource every period seconds. Defaults to 1
-		powerfail = VOID  // Can be PAUSE (pauses the converter until PINPUT_RESOURCE resources can be consumed again), STOP (PAUSE but resets the recipe progress, refunding any INPUT_RESOURCE consumed), VOID (PAUSE but resets the recipe progress and doesn’t refund anything), MAINT (VOID but requires an Engineer kerbal to press a button to start running), or EXPLODE,n,t (the part explodes, where n is the range in meters, t is the temperature at the center)
+		powerfail = VOID  // Can be PAUSE (pauses the converter until PINPUT_RESOURCE resources can be consumed again), STOP (PAUSE but resets recipe progress and refunds PINPUT_RESOURCE amounts already consumed during the current batch), VOID (PAUSE but resets recipe progress and does not refund anything), MAINT (VOID but requires an Engineer kerbal to press a button to start running), or EXPLODE,n,t (the part explodes, where n is the range in meters, t is the temperature at the center)
         ignorePowerfail = false  // This resource will not powerfail at all, meaning when this resource runs out the converter will keep running
 	}
-    // There must be at least one OUTPUT_RESOURCE or OUTPUT_RESOURCE_MATERIAL node
+    // There must be at least one OUTPUT_RESOURCE or OUTPUT_MATERIAL node
     OUTPUT_RESOURCE
     {
         name = HeavyOil  // Resource outputted at the end of each recipe. Required
@@ -411,12 +411,12 @@ KHEMISTRYISRU_RECIPE
     }
 	OUTPUT_MATERIAL
 	{
-		id = mat1  // The unique ID of the node. Used to access variables from it. Not defining this will make the output material hidden.
+		id = mat1  // Optional unique ID used to access this material through OUTMAT expressions. Without an ID, the material is still produced but cannot be referenced by OUTMAT.
 		name = Raw Bloom Iron  // Name of the material to output
 		shape = Bloom  // Shape of the material to output
 		size = 0.25x0.20x0.12  // Size of the material to output (usually meters are used for most things, depends on what size format the material suggests)
 		amount = 2  // The output amount (duplicates) of the material, defaults to 1
-		PARAMS  // Required parameters of the material (unless the material has none)
+		PARAMS  // Optional parameter assignments. Omitted parameters use the material definition's defaults.
 		{
 			source = SLaterite  // Each parameter is parameter = value
 			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
@@ -431,8 +431,8 @@ KHEMISTRYISRU_RECIPE
     // Other variables
 
     // Seconds to complete one recipe. Required
-    // This is actually a General Expression with no variables other than the
-    // INMAT and OUTMAT variable import syntax
+    // This is a General Expression whose variables are limited to the
+    // INMAT, OUTMAT, and SETTING import syntax
     recipeTime = [100+(INMAT:mat1:amount)*2]
 
     useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell.
@@ -445,7 +445,7 @@ KHEMISTRYISRU_RECIPE
 ```
 
 ### AdvancedStorage (PartModule)
-A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, and results when either of the previous conditions are not satisfied.
+Stores resource names and amounts in an internal dictionary without creating or exposing stock KSP `RESOURCE` tanks or resource bars. It can be configured for one resource, multiple selectable variants like a B9 part switch module, or multiple resources sharing the same capacity. It also supports resource filters, charging, passive consumption, and configurable failure results.
 
 See more here: https://github.com/Chitak985/khemistry/wiki/%5BPartModule%5D-KhemistryAdvancedStorage
 
@@ -472,7 +472,7 @@ MODULE
 ```
 
 ### MaterialStorage (PartModule)
-Stores material instances like KhemistryAdvancedStorage, but lacks many of its features.
+Stores full `KhemistryMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from KhemistryAdvancedStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
 
 ```
 MODULE
