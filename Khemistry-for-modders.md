@@ -236,9 +236,9 @@ MODULE
 ### ISRU (PartModule)
 KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
 
-If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a KhemistryISRU module with that same recipeType as a part module on the kerbal. This disables worker functionality and maintenance.
+If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a KhemistryISRU module with that same recipeType as a part module on the kerbal. This disables ordinary worker requirements and converts PINPUT_RESOURCE powerfail MAINT to VOID. Configured MAINTENANCE stages and their repair requirements are supported.
 
-If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. This also disables worker functionality and maintenance.
+If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. The same ordinary-worker and powerfail-MAINT restrictions apply; configured MAINTENANCE stages remain supported, with repair controls in the held converter menu.
 
 ```
 MODULE
@@ -444,10 +444,39 @@ KHEMISTRYISRU_RECIPE
 }
 ```
 
+### ISRU Maintenance (recipe child node)
+
+Add one or more `MAINTENANCE` nodes directly inside a top-level recipe or local
+`RECIPE`. MODULE overrides replace maintenance types by `name`. Each type has
+a required `name`, `statusOptimal`, and one or more `STAGE` nodes.
+
+Stages use unique integer `order` values (highest first), `status`, and positive
+`time` in seconds. Duplicate orders reject the recipe. Stages accept all 13
+BIOME_CONFIG multipliers, which multiply with the biome and other active
+maintenance types. They support runtime-only or wall-time clocks, parallel
+`ignoreOrder` timers, chance rolls, repair supplies/tools, EVA/crew fixers,
+repair time, automatic fixing, and unfixable stages.
+
+Repeated `requiredOrdersAND` and `requiredOrdersOR` comma-separated order lists
+and singular `requiredOrderNOT` values gate each timer using that maintenance
+type's saved occurrence history. Every condition must pass. History survives
+repairs, recipe switches and biome changes.
+
+The controls are **Fix maintenance** and **Auto maintenance fixing: On/Off**
+(Off by default). See [ISRU Maintenance](ISRU-Maintenance) for the complete
+configuration example, defaults, timer/history rules, and repair behavior.
+
 ### AdvancedStorage (PartModule)
 Stores resource names and amounts in an internal dictionary without creating or exposing stock KSP `RESOURCE` tanks or resource bars. It can be configured for one resource, multiple selectable variants like a B9 part switch module, or multiple resources sharing the same capacity. It also supports resource filters, charging, passive consumption, and configurable failure results.
 
-See more here: https://github.com/Chitak985/khemistry/wiki/%5BPartModule%5D-KhemistryAdvancedStorage
+Passive upkeep now uses `PINPUT_RESOURCE`, with the ISRU fields and a storage-only
+`condition`: `always` (default) runs only while On, including empty storage;
+`moreThan0` runs while contents exist, even Off or Charging. PAUSE blocks transfers
+without deleting cargo. The old passive-consumption lists and consequence fields
+are removed.
+
+See [AdvancedStorage](%5BPartModule%5D-KhemistryAdvancedStorage) for the full
+configuration, failure actions, persistence, and migration instructions.
 
 ### FluidCell (PartModule)
 Used to create a part that can carry specific resources. Should only be used for EVA-related items.

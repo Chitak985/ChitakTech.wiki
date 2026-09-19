@@ -63,6 +63,14 @@ Converters in Khemistry are not just special parts that require cooling. They ca
 
 Such converters may require charging before startup, have specific conditions they can work at, or only work when over a deposit. (often used in miners) They can also powerfail if a resource runs out (often energy), which can cause it to either pause, stop, void inputs, require maintenance, or explode (depends on the part). Some of these could be used from EVA, or even required to be used from EVA, such as a bloomery. Finally, the converter may be manual (press a button to run a cycle) or require kerbals to be near the part and be “occupied” by it. For manual converters, you can turn on automatic cycling for a kerbal to run cycles by themselves. Note that this will occupy the kerbal and make them unable to do anything else.
 
+## Converter maintenance
+
+Configured converters can develop maintenance stages that change their operating
+multipliers. Use **Fix maintenance** to request repairs, or **Auto maintenance
+fixing: On/Off** to enable eligible automatic repairs. Repairs can require supplies,
+tools, nearby EVA Kerbals, seated crew, and time. See
+[ISRU Maintenance](ISRU-Maintenance) for configuration and stage-history rules.
+
 ## Resources
 Khemistry has thousands of resources. You can use the blue button on the toolbar to open the Khemistry Engineering Index to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
 

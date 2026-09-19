@@ -1,10 +1,10 @@
 # KhemistryAdvancedStorage
 
-A RESOURCE node that can store one resource only, have multiple variants like a B9 part switch module, or store multiple things at once using the same volume. Has a filter on what resources it supports, ability to charge, ability to consume resources passively, and results when either of the previous conditions are not satisfied.
+An internal resource container with selectable or shared-capacity storage, resource filters, optional charging, and optional ISRU-style passive inputs. Contents are not stock KSP resource bars.
 
 Rates `maxInputRate` and `maxOutputRate` are aggregate units per second across all resource names and callers, evaluated per physics tick; a negative rate means unlimited.
 
-Do not combine with RESOURCE nodes adding a storage-supported resource as the module will treat them as its legacy version and error out a lot trying to load it. Unrelated tanks remain unchanged and are perfectly fine.
+Use STORED_RESOURCE for preloaded contents, not stock RESOURCE nodes for supported resources. Legacy supported stock tanks are migrated into the internal dictionary and removed; unrelated tanks remain unchanged.
 
 ## Internal Function
 
@@ -64,64 +64,122 @@ Run with the .NET 10 SDK:
 dotnet run --project Tests/AdvancedStorage/AdvancedStorage.Tests.csproj -c Release
 ```
 
-The harness compiles the production storage dictionary, transfer network, and stock
+The harness compiles the production passive-input parser/runtime, storage dictionary, transfer network, and stock
 broker adapter against small KSP/Unity doubles. It checks conservation, shared
 capacity, transfer rates, save/load and legacy migration, stale selectors, exact
-rollback, stock input/output routing, shared output reservations, and broker binding.
+rollback, stock input/output routing, shared output reservations, broker binding, passive conditions, failures, repairs, and persisted passive timers.
 It does not substitute for a KSP flight test or simulate the complete stock converter.
+
+## Passive inputs
+
+Add any number of `PINPUT_RESOURCE` nodes directly inside the storage's `MODULE`.
+These use the same parser and fields as KhemistryISRU passive inputs:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Required installed resource name. |
+| `amount` | Required finite positive amount per occurrence, not per second. |
+| `period` | Finite positive seconds between occurrences; defaults to 1. |
+| `flowmode` | KSP resource flow mode; defaults to STAGE_PRIORITY_FLOW. |
+| `powerfail` | Failure action; defaults to PAUSE. |
+| `ignorePowerfail` | Defaults to false. If true, skip missing occurrences without a failure action. Available whole occurrences are still consumed. |
+| `condition` | `always` (default) or `moreThan0`; storage-only field. |
+
+- `always`: check and consume only when the container is **On**, including when empty.
+- `moreThan0`: check and consume whenever it has contents, even when **Off** or
+  **Charging**. Empty storage does not consume. Preserved unreadable legacy contents
+  also count as nonempty.
+- An inactive condition freezes its timer; it does not consume resources or trigger
+  failures. Charging completion counts only the On portion of that interval for
+  `always`.
+- No `PINPUT_RESOURCE` nodes means no passive upkeep. Charging uses its separate,
+  unchanged `CHARGE_CON_NAMES` and `CHARGE_CON_AMOUNTS` configuration.
+- Elapsed timers, pause/maintenance state, paid-upkeep accounting, and pending refunds
+  are saved. Active upkeep catches up on reload using elapsed universal time; this is
+  not continuous simulation of unloaded stock tanks.
+- Saved timers match the full input definition rather than its position. Reordering
+  distinct inputs preserves their timers; changing a definition starts its timer and
+  paid-upkeep accounting afresh.
+- There are no recipe batches in storage. Its paid-upkeep ledger spans from initial
+  configuration (persisted across saves) until a non-PAUSE failure resets it.
+
+### Failure actions
+
+| Action | Storage behavior |
+| --- | --- |
+| `PAUSE` | Blocks normal input/output transfers and retries the unpaid interval when resources return. Rolls back all consumption from the failed update; waiting does not keep adding more debt. |
+| `STOP` | Turns Off, resets passive timers, and refunds tracked paid upkeep through the resource network. Refunds without available capacity remain saved and are retried. |
+| `VOID` | Turns Off and resets passive timers/accounting without refunding paid upkeep. **Does not delete stored cargo.** |
+| `MAINT` | Like VOID, and blocks operation/passive processing until an Engineer uses the EVA **Perform Maintenance** button within 10 m. Turn the container on again afterward. |
+| `EXPLODE,radius,tempC` | Destroys the part and applies falling-off heat within the radius in meters, with the given center temperature in Celsius. |
+
+Refunds can go into internal storage or stock tanks; they are not guaranteed to return
+to the original tank. Normal network flow, capacity and rate limits apply. Immediate
+rollback of a failed PAUSE update instead restores the exact sources and rate budgets.
+While paused, the storage can still draw its own available contents for upkeep to
+recover; normal external transfers remain blocked.
+
+Turning Off after STOP/VOID does not disable `moreThan0`: its timer starts again while
+contents remain. MAINT suspends processing until repaired. There is no automatic
+boiloff or cargo destruction for Off, Charging, PAUSE, STOP, VOID, or MAINT.
+
+Invalid amounts, periods, booleans, unknown resources, or conditions disable the
+storage with a logged error. As with ISRU, unrecognized `flowmode` or `powerfail`
+values log an error and fall back to STAGE_PRIORITY_FLOW or PAUSE. Legacy ISRU
+spellings `peirod` and `powefail` are accepted; use the correctly spelled fields.
+
+### Migrating old configs
+
+Remove `passiveConsumption`, `PASSIVE_CON_NAMES`, `PASSIVE_CON_AMOUNTS`,
+`passiveUnsatisfiedResult`, and `filledUnpoweredResult`. They no longer control
+storage behavior. Convert each old passive rate to a PINPUT_RESOURCE with that
+amount and `period = 1`, then choose the condition and failure action explicitly.
+The old Off/Void/Destroy/Boiloff consequences are removed; there is no automatic
+conversion of their configuration. To disable passive consumption, omit all PINPUT_RESOURCE
+nodes. Existing stored contents are retained.
 
 ## Config
 
-```
+```cfg
 MODULE
 {
-	name = KhemistryAdvancedStorage
-    storageType = multiShared  // Can be type or storageType. "single" stores one resource, "multi" stores multiple and can be configured, "multiShared" stores multiple all at the same time
-	maximumResources = 1000.0  // Maximum resources it can hold in total. This will be shared for multiShare types but per-resource for others.
-	chargingRequired = true    // Does the container need to be charged to be used
-	passiveConsumption = true  // Does the container have a passive consumption
-	maxInputRate = 10.0        // Maximum transfer rate to the container. Do not include if you want it to be unlimited
-	maxOutputRate = 10.0       // Maximum transfer rate from the container. Do not include if you want it to be unlimited
-	chargeRate = 50.0          // Percent per second to fill charge (50 = 2 seconds to full). Not required if charging is disabled
-	chargeDecayRate = 5.0      // Percent per second to lose charge when storage can no longer charge. Not required if charging is disabled
-    filledUnpoweredResult = boiloff,1         // What will happen if the storage is not on but has a resource. Possible options are listed below
-    passiveUnsatisfiedResult = destroy,500    // What will happen if the storage cannot consume resources as part of passive consumption. Possible options are listed below
-                                              // off = The container will turn off
-                                              // void = All resources will be voided
-                                              // destroy,50 = The part will blow up with the specified power
-                                              // boiloff,1 = All resources will slowly (or not) disappear at the specified amount per second.
-                                              // Note that boiloff can only be applied to filledUnpoweredResult because passiveUnsatisfiedResult is only checked once and the container turns off.
-                                              // Also the fields can have double quotes (") around them but that is not recommended to do.
+    name = KhemistryAdvancedStorage
+    storageType = multiShared  // single, multi (one selectable resource), or multiShared
+    maximumResources = 1000.0 // Shared across names for multiShared
+    chargingRequired = true
+    maxInputRate = 10.0       // Units/second; omit for unlimited
+    maxOutputRate = 10.0
+    chargeRate = 50.0         // Charge percentage/second
+    chargeDecayRate = 5.0
 
-	SUPPORTED_RESOURCES        // Resource the container supports and can hold at the same time.
-	{                          // More than one entry with single type will error out and remove all after the first one.
-		name = LiquidFuel      // If it isn't present, the part will error out and the storage will not show up.
-		name = Oxidizer
-		name = MonoPropellant
-	}
-
-	STORED_RESOURCE  // A preloaded resource set after spawning the part
-	{
-		name = O2
-		amount = 1
-	}
-
-	PASSIVE_CON_NAMES          // Resources used for passive consumption. Not required if passive consumption is disabled
-	{
-		name = ElectricCharge
-	}
-	PASSIVE_CON_AMOUNTS        // Amount of each resource used for passive consumption (per second). Not required if passive consumption is disabled
-	{
-		amount = 0.5
-	}
-
-	CHARGE_CON_NAMES           // Resources used for charge consumption. Not required if charging is disabled
-	{
-		name = ElectricCharge
-	}
-	CHARGE_CON_AMOUNTS         // Amount of each resource used for charge consumption (per second). Not required if charging is disabled
-	{
-		amount = 5.0
-	}
+    SUPPORTED_RESOURCES
+    {
+        name = LiquidFuel
+        name = Oxidizer
+        name = MonoPropellant
+    }
+    STORED_RESOURCE
+    {
+        name = LiquidFuel
+        amount = 1
+    }
+    PINPUT_RESOURCE
+    {
+        name = ElectricCharge
+        amount = 0.5
+        period = 1
+        flowmode = STAGE_PRIORITY_FLOW
+        powerfail = PAUSE
+        ignorePowerfail = false
+        condition = moreThan0 // Upkeep even when Off, but only with contents
+    }
+    CHARGE_CON_NAMES
+    {
+        name = ElectricCharge
+    }
+    CHARGE_CON_AMOUNTS
+    {
+        amount = 5.0
+    }
 }
 ```
