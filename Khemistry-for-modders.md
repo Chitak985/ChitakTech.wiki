@@ -240,6 +240,8 @@ If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit flu
 
 If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. The same ordinary-worker and powerfail-MAINT restrictions apply; configured MAINTENANCE stages remain supported, with repair controls in the held converter menu.
 
+You can see maintenance-related information [here](https://github.com/Chitak985/khemistry/wiki/KhemistryISRU-Maintenance).
+
 ```
 MODULE
 {
