@@ -23,7 +23,6 @@ Most Khemistry resources have a `density` of 0.001 to make each unit be equal to
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
 ## Khemistry Live Debug Tool for Codex
-
 This development tool connects Codex to the KSP test instance at
 `C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
 
@@ -169,6 +168,7 @@ outVolume = [PI*Pow(radius,2)*height]
 derivedParam = DER[amount*volume]
 mergeParam = [(mergeParam*amount)+(mergeParamO*amountO)]
 radius = [(INMAT:main:radius)*2]
+baddiameter = [(OUTMAT:main:radius)*2*PI]
 radius2 = [(SETTING:radius)+2/3]
 ```
 - **Parameter Comparison Equations**: Equations used for comparing the value of a parameter for things like parameter requirements. They are always set as a value of a parameter config value. The comparisons compare with a constant `double` type number and do not use KMathExpr expressions. Here are the options:
@@ -234,239 +234,12 @@ MODULE
 ```
 
 ### ISRU (PartModule)
-KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
-
-If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a KhemistryISRU module with that same recipeType as a part module on the kerbal. This disables ordinary worker requirements and converts PINPUT_RESOURCE powerfail MAINT to VOID. Configured MAINTENANCE stages and their repair requirements are supported.
-
-If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. The same ordinary-worker and powerfail-MAINT restrictions apply; configured MAINTENANCE stages remain supported, with repair controls in the held converter menu.
+KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! You can see the information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
 
 You can see maintenance-related information [here](https://github.com/Chitak985/khemistry/wiki/KhemistryISRU-Maintenance).
 
-```
-MODULE
-{
-	name = KhemistryISRU
-
-    ConverterName = Cooler  // Name of the converter. Defaults to Converter or Kerbal if type is kerbalEVA
-    StartActionName = Start Cooler  // Name of the converter start button. Defaults to Start working
-    StopActionName = Stop Cooler  // Name of the converter stop button. Defaults to Stop working
-
-    // Load recipes with these parameters
-	recipeType = cooling  // Load with this recipeType. Can also be kerbalEVA or partEVA. Optional
-    recipeSubtype = big  // Load with this recipeSubtype. Optional
-    recipeSubsubtype = highHeat  // Load with this recipeSubsubtype. Optional
-    RECIPE_NAMES  // Load recipes with these names. Ignores all recipe conditions. Optional
-    {
-        name = Cool Neutronium
-    }
-
-    // Recipe multipliers
-    recipeMultiplier = 10   // Multiplies all inputs and outputs by this value. Defaults to 1
-    RECIPE_MULTIPLIERS  // For each recipe in RECIPE_NAMES, multiply that recipe’s inputs and outputs by the decimal. Each value corresponds with the resource with the exact same order. Length mismatch will cause an error. Optional
-    {
-        amount = 0.01
-    }
-
-    // Any KHEMISTRYISRU_RECIPE values/nodes to override/merge/add. Most nodes are added unless they are incompatible (same resource name resource input will override), and all values that can't be defined multiple times are always overridden.
-
-    // Recipes added locally to this part, in addition to any recipes loaded by recipeTypes and RECIPE_NAMES.
-    // These are just KHEMISTRYISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
-	RECIPE
-	{
-            ...
-	}
-
-	useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell. Defaults to false.
-	// Fields below will error out when set if the ISRU is kerbalEVA or partEVA
-	maxInteractionDistance = 2  // Meters. Defaults to 7. Controls how far away the ISRU can be interacted with.
-	maxDisplayDistance = 2  // Meters. Defaults to 10. Controls how far away the ISRU will show its display fields like recipe progress.
-    workersCrewSamePart = false  // If workersType is CREW or EVA+CREW, this will only check those that are on the same part as the ISRU. Defaults to false
-}
-```
-
 ### ISRU Recipe (Top Level Node)
-Recipe used and loaded by KhemistryISRU.
-
-```
-KHEMISTRYISRU_RECIPE
-{
-    name = Cooling Recipe Name  // Required recipe name. Shows up in the recipe selector
-
-    recipeType = cooling  // Defaults to NONE
-    recipeSubtype = big  // Defaults to NONE
-    recipeSubsubtype = highHeat  // Defaults to NONE
-    // Multiple recipeType, recipeSubtype, and recipeSubsubtype can be included
-
-    // Charging
-    // Uses General Charging Logic
-
-    // Settings
-    // These are configurable variables by the player in a selector menu.
-    // Can be used in General Expressions with (SETTING:varName)
-    SETTING
-    {
-        name = Radius  // name of the setting, shown in selector as "{name}: {value}"
-        min = 1  // default to 0, minimum value of the setting
-        max = 2  // default to 100, maximum value of the setting
-        mul1 = 2  // default to 10, multiplier of the second amount changer button
-        mul2 = 5  // default to 100, multiplier of the third (right-most or left-most) amount changer button
-        default = 1  // default to min, default value of the setting
-        step = 0.1  // default to 1, step used by the amount changing buttons
-        var = radius  // the variable name to use for the setting, must be alphanumeric
-    }
-
-    // ParallaxContinued-related things
-    PARALLAX_SCATTER  // Multiple nodes are more options of scatters to destroy
-    {
-        name = OakTree  // Name of the scatter required to destroy when using the recipe. This config key can also be named scatter
-    }
-
-    // Per-planet and per-biome configuration.
-    // name can be a planet and a biome, but ALL sets the parameters for all planets and biomes.
-    // If a planet or biome is specified, it overrides ALL completely.
-    // Not having a PLANET_CONFIG will override it with an empty name = ALL config. Same for BIOME_CONFIG
-	PLANET_CONFIG
-	{
-		name = Kerbin  // Defaults to ALL, name of the planet to apply the BIOME_CONFIG to
-		BIOME_CONFIG
-		{
-			name = Grasslands  // Defaults to ALL, name of the biome to apply the conditions to
-
-            // All of the following are optional
-			maxAltitude = 9  // Decimal meters for the maximum survivable altitude
-			minAltitude = 0  // Decimal meters for the minimum survivable altitude 
-			maxOperatingAltitude = 9  // Decimal meters for the maximum operable altitude
-			minOperatingAltitude = 0  // Decimal meters for the minimum operable altitude
-			minG = 0  // Decimal G forces for the minimum survivable acceleration (cannot be less than 0)
-			maxG = 3  // Decimal G forces for the maximum survivable acceleration
-			minOperatingG = 0  // Decimal G forces for the minimum operable acceleration (cannot be less than 0)
-			maxOperatingG = 3  // Decimal G forces for the maximum operable acceleration
-			// Situations are: Landed, SplashedDown, FlyingLow, FlyingHigh, SpaceLow, SpaceHigh, Suborbital
-			situationOperating = Landed  // Situation that the ISRU is allowed to operate in. Multiple values are allowed. No situationOperating values will make the ISRU operate in any situation
-			situationDestructive = SpaceLow  // Situation that the ISRU will be destroyed in. Multiple values are allowed
-			minTemperature = 100C  // Decimal minimum tolerable temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
-			maxTemperature = 99999C  // Decimal maximum tolerable temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
-			minOperatingTemperature = 1000C  // Decimal minimum operating temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
-			maxOperatingTemperature = 9999C  // Decimal maximum operating temperature. After the decimal, the letter can be either C, F, or K, choosing the temperature unit to use.
-            // Kerbin's atmosphere at sea level is 101.325 kPa
-			maxPressure = 1000  // Decimal maximum kPa tolerable pressure
-			minPressure = 1  // Decimal minimum kPa tolerable pressure. Cannot be negative
-			maxOperatingPressure = 200  // Decimal maximum kPa operating pressure
-			minOperatingPressure = 1  // Decimal minimum kPa operating pressure. Cannot be negative
-
-            // All of the following are optional and default to 1.0
-			passiveMul = 1.0  // Multiplies PINPUT_RESOURCE resource amount
-			inMul = 1.0  // Multiplies input resource amount
-			outMul = 1.0  // Multiplies output resource amount
-			speedMul = 1.0  // Multiplies recipeTime
-			chargeRateMul = 1.0  // Multiplies chargeRate
-			chargeDecayMul = 1.0  // Multiplies chargeDecayRate
-			chargeConMul = 1.0  // Multiplies charge consumption resource amount
-			passivePeriodMul = 1.0  // Multiplies the period in all PINPUT_RESOURCE
-			workersEngineersMul = 1.0  // Multiplies workersEngineers
-			workersPilotsMul = 1.0  // Multiplies workersPilots
-			workersScientistsMul = 1.0  // Multiplies workersScientists
-            maxInteractionDistanceMul = 1.0  // Multiplies maxInteractionDistance
-            maxDisplayDistanceMul = 1.0  // Multiplies maxDisplayDistance
-
-			// INPUT_RESOURCE and OUTPUT_RESOURCE nodes here are enabled only while
-            // this biome config is active. Crossing into another biome removes them and
-            // fully resets the converter like a forced VOID powerfail.
-		}
-	}
-    // No INPUT_RESOURCE nodes means the converter makes things out of nothing
-    INPUT_RESOURCE
-    {
-        name = KerbinBadlandsSoil  // Required, resource name to consume every recipe
-        amount = 1  // Resource units to consume every recipe. Required
-        flowmode = STAGE_PRIORITY_FLOW  // Defaults to STAGE_PRIORITY_FLOW, often not needed
-    }
-    // Material(s) to consume as an input
-    INPUT_MATERIAL
-    {
-        id = mat1  // Optional unique ID used to access this material through INMAT expressions. Without an ID, the material is still consumed but cannot be referenced by INMAT.
-        name = Water  // Required, name of the material to use
-        shape = Fluid  // Required, the required shape of the material to accept
-        size = 1  // Required, the exact size of the material to accept
-        amount = 2  // Defaults to 1, the amount of the material to consume, must be >0
-
-        PARAM_REQUIREMENTS  // Optional, any parameter requirements are here
-        {
-            param = EM1.0  // Parameter Comparison Equations are used
-        }
-    }
-
-	PINPUT_RESOURCE
-	{
-		name = KerbinAir  // Resource to consume every period seconds
-		amount = 0.043  // Amount of the resource in resource units to consume every period seconds
-		period = 1  // Consume the resource every period seconds. Defaults to 1
-		powerfail = VOID  // Can be PAUSE (pauses the converter until PINPUT_RESOURCE resources can be consumed again), STOP (PAUSE but resets recipe progress and refunds PINPUT_RESOURCE amounts already consumed during the current batch), VOID (PAUSE but resets recipe progress and does not refund anything), MAINT (VOID but requires an Engineer kerbal to press a button to start running), or EXPLODE,n,t (the part explodes, where n is the range in meters, t is the temperature at the center)
-        ignorePowerfail = false  // This resource will not powerfail at all, meaning when this resource runs out the converter will keep running
-	}
-    // There must be at least one OUTPUT_RESOURCE or OUTPUT_MATERIAL node
-    OUTPUT_RESOURCE
-    {
-        name = HeavyOil  // Resource outputted at the end of each recipe. Required
-        amount = 0.1  // Resource units outputted at the end of each recipe. Resource units. Required
-        dumpExcess = false  // Defaults to false, usually not even used unless the part has a waste output and can choose to store it instead
-    }
-	OUTPUT_MATERIAL
-	{
-		id = mat1  // Optional unique ID used to access this material through OUTMAT expressions. Without an ID, the material is still produced but cannot be referenced by OUTMAT.
-		name = Raw Bloom Iron  // Name of the material to output
-		shape = Bloom  // Shape of the material to output
-		size = 0.25x0.20x0.12  // Size of the material to output (usually meters are used for most things, depends on what size format the material suggests)
-		amount = 2  // The output amount (duplicates) of the material, defaults to 1
-		PARAMS  // Optional parameter assignments. Omitted parameters use the material definition's defaults.
-		{
-			source = SLaterite  // Each parameter is parameter = value
-			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
-			var = [derivedParam*5]  // Square brackets insert a KMathExpr result into the string
-			inputAmount = [(INMAT:mat1:amount)*2]  // Accesses amount from INPUT_MATERIAL id "mat1"
-			outputAmount = [(OUTMAT:mat1:amount)*2]  // Accesses amount from OUTPUT_MATERIAL id "mat1"
-			// All parameters are derived/assigned/calculated from top to down
-		}
-		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
-	}
-
-    // Other variables
-
-    // Seconds to complete one recipe. Required
-    // This is a General Expression whose variables are limited to the
-    // INMAT, OUTMAT, and SETTING import syntax
-    recipeTime = [100+(INMAT:mat1:amount)*2]
-
-    useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell.
-    controlRules = EVA+PAW  // EVA, PAW, or EVA+PAW. Controls where the control buttons will show up. Defaults to PAW
-    workersEngineers = 2  // Engineer Kerbals to operate the ISRU. Defaults to 0
-    workersPilots = 2  // Pilot Kerbals to operate the ISRU.  Defaults to 0
-    workersScientists = 1  // Scientist Kerbals to operate the ISRU.  Defaults to 0
-    workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Controls where the workers are detected and used. Defaults to EVA
-}
-```
-
-### ISRU Maintenance (recipe child node)
-
-Add one or more `MAINTENANCE` nodes directly inside a top-level recipe or local
-`RECIPE`. MODULE overrides replace maintenance types by `name`. Each type has
-a required `name`, `statusOptimal`, and one or more `STAGE` nodes.
-
-Stages use unique integer `order` values (highest first), `status`, and positive
-`time` in seconds. Duplicate orders reject the recipe. Stages accept all 13
-BIOME_CONFIG multipliers, which multiply with the biome and other active
-maintenance types. They support runtime-only or wall-time clocks, parallel
-`ignoreOrder` timers, chance rolls, repair supplies/tools, EVA/crew fixers,
-repair time, automatic fixing, and unfixable stages.
-
-Repeated `requiredOrdersAND` and `requiredOrdersOR` comma-separated order lists
-and singular `requiredOrderNOT` values gate each timer using that maintenance
-type's saved occurrence history. Every condition must pass. History survives
-repairs, recipe switches and biome changes.
-
-The controls are **Fix maintenance** and **Auto maintenance fixing: On/Off**
-(Off by default). See [ISRU Maintenance](ISRU-Maintenance) for the complete
-configuration example, defaults, timer/history rules, and repair behavior.
+Recipe used and loaded by KhemistryISRU. You can see the information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
 
 ### AdvancedStorage (PartModule)
 Stores resource names and amounts in an internal dictionary without creating or exposing stock KSP `RESOURCE` tanks or resource bars. It can be configured for one resource, multiple selectable variants like a B9 part switch module, or multiple resources sharing the same capacity. It also supports resource filters, charging, passive consumption, and configurable failure results.
