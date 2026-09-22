@@ -236,8 +236,6 @@ MODULE
 ### ISRU (PartModule)
 KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! You can see the information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
 
-You can see maintenance-related information [here](https://github.com/Chitak985/khemistry/wiki/KhemistryISRU-Maintenance).
-
 ### ISRU Recipe (Top Level Node)
 Recipe used and loaded by KhemistryISRU. You can see the information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
 
