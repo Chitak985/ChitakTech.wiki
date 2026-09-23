@@ -194,7 +194,54 @@ KHEMISTRYISRU_RECIPE
 		outVolume = 0.006  // Output volume of the material, essentially a manually calculated size. Must be in meters cubed
 	}
 
-    // Other variables
+    MAINTENANCE
+    {
+        name = Screws  // Name of the maintenance type
+        statusOptimal = Like New  // The optimal status shown when no maintenance is needed at all
+        STAGE  // Stage of maintenance, usually of different severity. There can be multiple
+        {
+            order = 1  // Order of the stage, stages with the lowest order happen last.
+            status = Normal  // Name of the stage displayed to the player
+            time = 500  // Seconds from the last maintenance stage for this to happen
+            timeIsRuntime = true  // Defaults to false, this means that the time only ticks down when the ISRU is running, not always
+            ignoreOrder = true  // Defaults to false, this ignores order and lets the maintenance time happen in parallel. If it hits and is then fixed, the maintenance stage before it in order is activated
+            chance = 0.9  // Defaults to 1, the decimal percentage chance of the issue actually occuring once the time comes. This resets the timer back to 0 too
+
+            // Required maintenance stage order conditions, any of the values can repeat multiple times.
+            // Multiple condition values are combined with an AND
+            // Below would be represented as (order == 10 && order == 42 && order == 26) && (order == 8 || order == 9) && (order != 99)
+            requiredOrdersAND = 10,42,26  // Can accept infinite values with , as the separator
+            requiredOrdersOR = 8,9  // Can accept infinite values with , as the separator
+            requiredOrderNOT = 99  // Accepts a singular value
+
+            // All of the BIOME_CONFIG multipliers go here. These are applied with the actual biome multipliers
+
+            RESOURCE_TO_FIX  // The resource required to fix this maintenance stage
+            {
+                name = Tape3000  // Resource name
+                amount = 2  // How many units of the resource are required
+            }
+            RESOURCE_TO_FIX_NC  // Same as RESOURCE_TO_FIX but the resource not consumed when fixing, just required to be on the vessel
+            {
+                name = Welder2  // Resource name
+                amount = 1  // How many units of the resource are required
+            }
+
+            fixTime = 10  // Seconeds to fix this maintenance issue
+            autoFix = true  // Defaults to false, this would allow the issue to fix automatically
+            canFix = true  // Defaults to true. If false, everything fixing-related is ignored and this maintenance stage cannot be fixed at all.
+
+            fixersEngineers = 1  // Defaults to 0. Engineers required to fix the issue
+            fixersPilots = 1  // Defaults to 0. Pilots required to fix the issue
+            fixersScientists = 1  // Defaults to 0. Scientists required to fix the issue
+
+            fixersCrewEngineers = 1  // Same as fixersCrewEngineers but these must be inside the vessel
+            fixersCrewPilots = 1  // Same as fixersCrewPilots but these must be inside the vessel
+            fixersCrewScientists = 1  // Same as fixersCrewScientists but these must be inside the vessel
+
+            fixersCrewSamePart = true  // Defaults to false. If true, the crew fixers must be on the same part as the ISRU
+        }
+    }
 
     // Seconds to complete one recipe. Required
     // This is a General Expression whose variables are limited to the
@@ -211,76 +258,13 @@ KHEMISTRYISRU_RECIPE
 ```
 
 ## Maintenance
-
-Add `MAINTENANCE` directly inside a `KHEMISTRYISRU_RECIPE` or local `RECIPE`.
-It can also be placed directly inside a `KhemistryISRU` `MODULE`, which applies
-it to that module's recipes using the normal recipe override rules. A module
-entry replaces a recipe entry with the same maintenance `name`.
-
 Multiple maintenance types can coexist. Each type has one current stage and
 independent timers. Its name identifies its saved state on the converter, so
 switching recipes or crossing biomes does not reset its wear. Use different
 names for unrelated maintenance types in different recipes.
 
-```cfg
-MAINTENANCE
-{
-    name = Screws  // Required name of the maintenance condition, shown to the user
-    statusOptimal = Like New
-    STAGE
-    {
-        order = 2
-        status = Loose
-        time = 500
-        timeIsRuntime = true
-        ignoreOrder = false
-        chance = 0.9
+### Various information
 
-        speedMul = 1.2
-        passiveMul = 1.1
-
-        RESOURCE_TO_FIX
-        {
-            name = Tape3000
-            amount = 1
-        }
-        RESOURCE_TO_FIX_NC
-        {
-            name = RepairTool
-            amount = 1
-        }
-
-        fixTime = 10
-        autoFix = true
-        fixersEngineers = 1
-        fixersPilots = 0
-        fixersScientists = 0
-        fixersCrewEngineers = 0
-        fixersCrewPilots = 0
-        fixersCrewScientists = 0
-        fixersCrewSamePart = false
-        canFix = true
-    }
-    STAGE
-    {
-        order = 1
-        status = Badly worn
-        time = 1000
-        timeIsRuntime = true
-        speedMul = 2
-        outMul = 0.5
-        canFix = false
-    }
-}
-```
-
-`Tape3000` and `RepairTool` are illustrative resource names. Replace them with
-resource definitions installed in your game. Unknown resource names invalidate
-the recipe.
-
-### Stages and timing
-
-- `name` and `statusOptimal` are required on the maintenance type.
 - Each stage requires a unique integer `order`, a nonempty `status`, and finite
   positive `time` in seconds. Highest orders happen first; lowest happen last.
 - Initially the type shows `statusOptimal` and applies no maintenance multipliers.
@@ -301,39 +285,13 @@ the recipe.
   while unloaded. Repairs require a loaded converter and live requirements.
 
 ### Stage history conditions
+Within a `STAGE`, these optional values gate its timer using the orders of stages that have occurred within the same named `MAINTENANCE` type and each repeated value adds another AND condition. `requiredOrderNOT` accepts one integer per value. AND and OR accept nonempty comma-separated lists of integers, with optional whitespace.
 
-Within a `STAGE`, these optional values gate its timer using the orders of stages
-that have occurred within the same named `MAINTENANCE` type:
+All conditions must pass before the timer starts or advances, including timers with `ignoreOrder = true`. They do not bypass normal stage ordering. If a NOT condition becomes false while a timer is running, that timer stops advancing and the stage cannot trigger. An already active stage is not undone by a NOT condition becoming false later.
 
-```cfg
-requiredOrdersAND = 10,42,26
-requiredOrdersOR = 8,9
-requiredOrdersOR = 4,5
-requiredOrderNOT = 99
-requiredOrderNOT = 100
-```
+History survives repairs, recipe switches, biome changes, and saves. Failed chance rolls do not count as occurrences. Skipped stages are not recorded, but a predecessor activated upon repair is recorded. Use `requiredOrderNOT` with the stage's own order to make that stage occur at most once.
 
-This requires orders 10, 42, and 26; at least one of 8 or 9; at least one of 4 or 5;
-and neither 99 nor 100. Each repeated value adds another AND condition.
-`requiredOrderNOT` accepts one integer per value. AND and OR accept nonempty
-comma-separated lists of integers, with optional whitespace.
-
-All conditions must pass before the timer starts or advances, including timers
-with `ignoreOrder = true`. They do not bypass normal stage ordering. If a NOT
-condition becomes false while a timer is running, that timer stops advancing
-and the stage cannot trigger. An already active stage is not undone by a NOT
-condition becoming false later.
-
-History survives repairs, recipe switches, biome changes, and saves. Failed
-chance rolls do not count as occurrences. Skipped stages are not recorded, but
-a predecessor activated upon repair is recorded. Use `requiredOrderNOT` with
-the stage's own order to make that stage occur at most once.
-
-Duplicate orders within a maintenance type, malformed conditions, and references
-to undefined orders reject the recipe and log an error. Other maintenance types
-have independent order namespaces and histories. Older saves without history
-can recover only their currently active stage; earlier occurrences cannot be
-reconstructed reliably.
+Duplicate orders within a maintenance type, malformed conditions, and references to undefined orders reject the recipe and log an error. Other maintenance types have independent order namespaces and histories. Older saves without history can recover only their currently active stage; earlier occurrences cannot be reconstructed reliably.
 
 ### Multipliers
 
