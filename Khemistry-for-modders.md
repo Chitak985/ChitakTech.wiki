@@ -22,6 +22,43 @@ Most Khemistry resources have a `density` of 0.001 to make each unit be equal to
 ## Khemistry Engineering Interface
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
 
+## Discord Rich Presence
+
+Rich Presence is embedded in Khemistry.dll and starts when KSP reaches the main menu.
+It persists across scene/save changes and always sends the same activity:
+
+- Application ID: `1552454077361692794`
+- `details`: `Engineering the way to space!`
+- `state`: `Playing`
+
+It sends no images/assets, party information, join/spectate secrets, buttons,
+timestamps, or gameplay/save information. No bot token, client secret, separate mod,
+or native Discord SDK library is required.
+
+The Discord desktop client must be running and signed in, with activity sharing
+enabled in Discord. Browser-only Discord cannot supply this local connection.
+The displayed application name comes from the Discord application's name in the
+Developer Portal. Khemistry cannot override Discord privacy settings.
+
+The client uses local Discord IPC (Windows named pipes or Linux/macOS Unix sockets),
+not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted
+Discord is retried every 15 seconds without blocking gameplay. The fixed activity
+is sent once after each successful handshake; scene and gameplay events never
+update its text. Shutdown attempts to clear the activity, then closes the connection.
+
+Check `Khemistry (DiscordPresence)` in KSP.log for connection status or rejection
+codes. Connection failures do not disable the mod. The application ID's validity,
+account visibility, and actual profile rendering still require a live KSP/Discord test;
+Linux/macOS and sandboxed desktop-client packaging also need platform testing.
+
+The isolated test harness in `Tests/DiscordPresence` uses a randomly named local
+pipe, never the user's Discord pipe. It tests framing, static payloads, ping/pong,
+acknowledgements, reconnects, timeouts, and cleanup. Its JSON adapter is a test
+double for Unity's bundled JSON parser.
+
+References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
+and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
+
 ## Khemistry Live Debug Tool for Codex
 This development tool connects Codex to the KSP test instance at
 `C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
