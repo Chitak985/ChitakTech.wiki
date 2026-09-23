@@ -21,6 +21,9 @@ existing suit/held-cell routing; this does not grant automatic access to nearby 
 
 - `GetStoredResources()` returns a copy of the dictionary.
 - `GetStoredAmount(name)` reads actual contents, even when blocked.
+- `GetResourceCapacity(name)` returns the configured capacity for a supported
+  resource, independent of selection, stored contents, and transfer rates; unsupported
+  names return zero. For `multiShared`, this is the shared maximum, not reserved space.
 - `GetAvailableAmount(name)` and `GetAvailableSpace(name, fillAmount = 1)` include
   current state, rates and capacity restrictions.
 - `TakeResource(name, amount)` and `PutResource(name, amount)` return positive units moved.
@@ -139,6 +142,57 @@ conversion of their configuration. To disable passive consumption, omit all PINP
 nodes. Existing stored contents are retained.
 
 ## Config
+
+### Resource-specific capacities for multi storage
+
+Only `storageType = multi` (or its alias `type = multi`) accepts individual
+`SUPPORTED_RESOURCE` nodes:
+
+```cfg
+MODULE
+{
+    name = KhemistryAdvancedStorage
+    storageType = multi
+    maximumResources = 250
+
+    SUPPORTED_RESOURCE
+    {
+        name = KerbinSand
+        amount = 100
+    }
+    SUPPORTED_RESOURCE
+    {
+        name = LiquidFuel
+        amount = 150
+    }
+    SUPPORTED_RESOURCES
+    {
+        name = Oxidizer // Uses maximumResources: 250
+        name = MonoPropellant
+    }
+}
+```
+
+Each `SUPPORTED_RESOURCE` adds a selectable resource with its own maximum number
+of units. It does not preload any contents. The storage still holds only its selected
+resource and must be emptied before switching.
+
+- `amount` must be finite and greater than zero. If omitted, `maximumResources`
+  is used and a warning recommends using the plural `SUPPORTED_RESOURCES` list.
+- The individual nodes may be used alone or alongside the plural list. If a resource
+  appears in both forms, its individual node determines the capacity and the resource
+  appears only once in the selector.
+- Duplicate individual nodes for the same resource, unknown individual resource names,
+  or invalid amounts disable the module with an error.
+- On `single` or `multiShared` storage, individual nodes are ignored with an error.
+  Those types still require the plural list and use `maximumResources`.
+- The displayed maximum follows the selected resource. All normal transfer paths,
+  including Khemistry modules, fluid-cell selectors, and the stock converter bridge,
+  use the same limit. Transfer-rate limits remain unchanged.
+- Loading existing contents above a newly reduced maximum does not delete them.
+  Further filling is blocked until there is room; withdrawal remains possible.
+
+### Shared-capacity example
 
 ```cfg
 MODULE
