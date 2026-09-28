@@ -66,7 +66,7 @@ KHEMISTRYISRU_RECIPE
 
     // Settings
     // These are configurable variables by the player in a selector menu.
-    // Can be used in General Expressions with (SETTING:varName)
+    // Can be used in General Expressions and INPUT_MATERIAL conditions with (SETTING:varName)
     SETTING
     {
         name = Radius  // name of the setting, shown in selector as "{name}: {value}"
@@ -156,7 +156,7 @@ KHEMISTRYISRU_RECIPE
 
         PARAM_REQUIREMENTS  // Optional, any parameter requirements are here
         {
-            param = EM1.0  // Parameter Comparison Equations are used
+            param = EM(SETTING:radius)*2  // Numeric expression after EM; no square brackets
         }
     }
 
@@ -246,6 +246,7 @@ KHEMISTRYISRU_RECIPE
     // Seconds to complete one recipe. Required
     // This is a General Expression whose variables are limited to the
     // INMAT, OUTMAT, and SETTING import syntax
+    // Bare KMathExpr is also accepted, e.g. 86400*((INMAT:mat1:radius)/0.45)
     recipeTime = [100+(INMAT:mat1:amount)*2]
 
     useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell.
@@ -256,6 +257,67 @@ KHEMISTRYISRU_RECIPE
     workersType = EVA+CREW  // EVA, CREW, or EVA+CREW. Controls where the workers are detected and used. Defaults to EVA
 }
 ```
+
+## Input material parameter conditions
+
+### Water units in the washing recipe
+
+Fluid water uses a cubic-centimeter unit convention: `amount = 50000` is 50 liters
+when each unit has `outVolume = 0.000001` cubic meters. `outVolume` is always
+**per unit**, not the total batch volume. Water producers must use that per-unit
+volume; existing differently sized water units are not automatically converted.
+The material's derived `m3 = DER[amount*volume]` remains in cubic meters for
+concentration calculations. The washing recipe retains its 0.049–0.051 m³ input
+stack filter; it does not automatically select arbitrary larger stacks.
+
+### Conditions
+
+`INPUT_MATERIAL` accepts either `PARAM_REQUIREMENTS` or its alias `PARAMS` (not both).
+All parameter conditions must match, including repeated names. For example,
+`height = EM(SETTING:height)-0.1` and `height = EL(SETTING:height)+0.1` together
+select heights within 0.1 of the setting. Both bounds are retained when recipes
+are copied or scaled. `shape` and `size` remain exact literal
+matches; this expression syntax applies to parameter conditions, not those fields.
+
+```cfg
+PARAM_REQUIREMENTS
+{
+    radius = EM(SETTING:radius)*2
+    height = L Sqrt(100)+5
+    label = log-[2+2]
+}
+```
+
+- `M`, `L`, `EM`, and `EL` mean `>`, `<`, `>=`, and `<=`, respectively. The
+  **entire remainder** is a KMathExpr expression: `EM2*3` compares against 6.
+  Do not write `EM[2*3]`. The stored parameter must be a finite number.
+- Without one of those uppercase prefixes, the condition is exact, case-sensitive
+  string equality. Square brackets insert expression results: `log-[2+2]` matches
+  `log-4`. Plain `2+2` remains the literal string `2+2`; `[2+2]` matches `4`,
+  but not `4.0`. Uppercase operator prefixes are reserved at the start of a condition.
+- Expressions may use KMathExpr constants/functions and `(SETTING:var)` only.
+  Bare variables such as `radius`, `size`, and `amount` are not available.
+  `INMAT` and `OUTMAT` are forbidden, including outside square brackets.
+  Setting variable names are case-sensitive and must belong to this recipe.
+- Validation uses setting defaults and does not draw random numbers. Invalid
+  conditions reject the recipe and log the material and parameter names.
+  At runtime the current saved settings are used for both previews and consumption.
+  A runtime expression error blocks that material operation and logs an error;
+  it never falls back to zero or silently drops the condition.
+- Conditions are resolved once per preview/removal operation, then reused for all
+  candidate stacks in that operation. A later operation can produce a different
+  `randf` result. Shared recipe templates are not modified.
+
+These extensions do not change `ALLOWED_MATERIAL` storage filters or construction
+`MATERIAL_COST` conditions, which retain literal comparisons.
+
+`recipeTime` accepts either bracket interpolation or a bare mathematical expression.
+For example, `86400*((INMAT:main:radius)/0.45)*((INMAT:main:height)/5)*randf(0.9,1.1)`
+uses the actual matching input material's dimensions, not the setting values themselves.
+Settings can therefore change the selected material and indirectly change duration.
+Only `INMAT`, `OUTMAT`, and `SETTING` imports are allowed as variables. Time must
+resolve to a finite positive number. The resolved duration is retained for the batch;
+changing settings while stopped resets partial progress and the cached duration.
 
 ## Maintenance
 Multiple maintenance types can coexist. Each type has one current stage and
@@ -350,6 +412,27 @@ The existing `PINPUT_RESOURCE` `powerfail = MAINT` and Engineer maintenance
 button remain a separate failure mechanism.
 
 ## Automated checks
+
+### Expressions and material conditions
+
+The standalone harness links the production evaluator, condition resolver, and
+storage comparison helper without loading Unity or KSP:
+
+```powershell
+dotnet restore Tests/Expressions/Expressions.Tests.csproj --configfile Tests/Expressions/NuGet.Config
+dotnet run --project Tests/Expressions/Expressions.Tests.csproj -c Release --no-restore
+```
+
+It covers numeric/string conditions, setting changes, forbidden imports and
+variables, invalid syntax/domains, every registered function's range behavior,
+power extrema, and random-free validation. In-game material routing still needs
+a KSP flight test.
+
+It also loads the checked-in `kerbalEva.cfg` through the production recipe loader
+with a simulated game host, checks material references against `materials.cfg`,
+and tests repeated dimension bounds, settings selection, scaling/copying, and
+dimension-dependent durations. The fixture reader assumes the declared mod
+dependencies are available; it does not run ModuleManager or Unity.
 
 ### Maintenance
 The standalone test project compiles the production maintenance code with a

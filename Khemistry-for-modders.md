@@ -208,12 +208,19 @@ radius = [(INMAT:main:radius)*2]
 baddiameter = [(OUTMAT:main:radius)*2*PI]
 radius2 = [(SETTING:radius)+2/3]
 ```
-- **Parameter Comparison Equations**: Equations used for comparing the value of a parameter for things like parameter requirements. They are always set as a value of a parameter config value. The comparisons compare with a constant `double` type number and do not use KMathExpr expressions. Here are the options:
+- **Parameter Comparison Equations**: Conditions used for comparing material parameters. Storage filters and construction `MATERIAL_COST` use literal numbers for numeric comparisons and literal strings for equality. ISRU `INPUT_MATERIAL` extends this syntax with expressions (see below). The comparison operators are:
   - `param = test`: Exact string-based match. Only comparison that doesn't require the parameter to be numeric.
   - `param = M1.0`: More than
   - `param = L-2.0`: Less than
   - `param = EM0.0`: More than or equal to
   - `param = EL-12411`: Less than or equal to
+
+  For `INPUT_MATERIAL` only, the entire text after `M`, `L`, `EM`, or `EL` is a KMathExpr expression, **without square brackets**: `radius = EM(SETTING:radius)*2` or `height = L Sqrt(100)+5`. Equality uses a General Expression instead: `label = log-[2+2]` matches the exact string `log-4`. Expressions have constants and functions, but no ordinary variables or `INMAT`/`OUTMAT` imports. `(SETTING:var)` is supported and reads the player's current value. Both `PARAM_REQUIREMENTS` and its `PARAMS` alias use these rules. See [KhemistryISRU](%5BPartModule%5D-KhemistryISRU#input-material-parameter-conditions) for details.
+
+- **Expression ranges**: The range evaluator supports all current one- and two-argument functions: `Sqrt`, `Log`, `Log10`, `Pow`, `Min`, `Max`, and `randf`. It computes conservative bounds without drawing random values. Invalid domains or non-finite bounds fail validation; for example, `Log` requires positive arguments. `Pow` accepts exponent ranges for nonnegative bases; negative bases require a fixed integer exponent, and a base range containing zero cannot have negative exponents. Function/constant names are case-insensitive.
+
+  When extending `KMathExpr.cs`, register a function with its scalar and range behavior together. `Monotone(...)` shares endpoint evaluation for monotone unary functions without internal domain holes; `CornerBounded(...)` shares corner evaluation for binary functions whose extrema occur at corners. Other functions need an explicit range policy, as `Pow` and `randf` do. Arbitrary functions cannot be safely bounded using endpoints or finite sampling alone.
+
 - **General Charging Logic**: Charging format and logic that is common across Khemistry part modules. Here is how it is defined in a config:
 ```
 // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
@@ -311,6 +318,38 @@ MODULE
 ```
 
 ### MaterialStorage (PartModule)
+
+MaterialStorage accepts `PLANET_CONFIG` / `BIOME_CONFIG` inside its `MODULE`, using
+the same environmental limits, situations, deposits, temperature units, and
+exact-planet/exact-biome then `ALL` fallback rules as ISRU. Its **only multiplier**
+is `volumeMul` (default `1.0`, finite and nonnegative), which scales the configured
+capacity in m³. The stored materials' own per-unit volumes are unchanged.
+
+```cfg
+PLANET_CONFIG
+{
+    name = Kerbin
+    BIOME_CONFIG
+    {
+        name = ALL
+        minOperatingTemperature = 0C
+        maxOperatingTemperature = 60C
+        volumeMul = 0.5
+    }
+}
+```
+
+In flight, an exceeded capacity or non-operational environment **voids all
+contents** and posts one top-center message explaining the loss. Empty storage
+does not repeat the message. Destructive conditions explode the part. While
+non-operational, normal additions/removals, ISRU access, and KSC material sending
+are blocked. Editor contents are unaffected. No planet configs means the existing
+unrestricted behavior; configured planets without a matching node block operation.
+Storage does not support converter `INPUT_RESOURCE`/`OUTPUT_RESOURCE` nodes in
+biomes. MaterialStorage rejects all rate/ISRU multipliers; only `volumeMul` applies.
+The public `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled`
+checks current environmental availability.
+
 Stores full `KhemistryMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from KhemistryAdvancedStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
 
 ```

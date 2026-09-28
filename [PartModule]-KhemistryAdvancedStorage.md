@@ -21,7 +21,7 @@ existing suit/held-cell routing; this does not grant automatic access to nearby 
 
 - `GetStoredResources()` returns a copy of the dictionary.
 - `GetStoredAmount(name)` reads actual contents, even when blocked.
-- `GetResourceCapacity(name)` returns the configured capacity for a supported
+- `GetResourceCapacity(name)` returns the biome-adjusted capacity for a supported
   resource, independent of selection, stored contents, and transfer rates; unsupported
   names return zero. For `multiShared`, this is the shared maximum, not reserved space.
 - `GetAvailableAmount(name)` and `GetAvailableSpace(name, fillAmount = 1)` include
@@ -72,6 +72,88 @@ broker adapter against small KSP/Unity doubles. It checks conservation, shared
 capacity, transfer rates, save/load and legacy migration, stale selectors, exact
 rollback, stock input/output routing, shared output reservations, broker binding, passive conditions, failures, repairs, and persisted passive timers.
 It does not substitute for a KSP flight test or simulate the complete stock converter.
+
+## Resource and biome multipliers
+
+Each singular `SUPPORTED_RESOURCE` node (still restricted to `storageType = multi`)
+can configure these finite, nonnegative multipliers, all defaulting to `1.0`:
+
+```cfg
+SUPPORTED_RESOURCE
+{
+    name = KerbinSand
+    amount = 100
+    maxInputRateMul = 2
+    maxOutputRateMul = 0.5
+    chargeRateMul = 1
+    chargeDecayRateMul = 1
+    passiveConsumptionRateMul = 1
+}
+```
+
+They apply while that resource is selected. Resources listed only in
+`SUPPORTED_RESOURCES` use multipliers of 1. Resource multipliers multiply the
+active biome multipliers; they do not modify the configured base values.
+`passiveConsumptionRateMul` multiplies each `PINPUT_RESOURCE.amount`, not its
+period. Charging resource costs per second remain unchanged. Negative base I/O
+rates remain unlimited with positive multipliers; a zero rate multiplier blocks
+that direction. Zero charging rate prevents charging without consuming charging
+resources. Zero passive consumption multiplier disables upkeep consumption.
+
+`PLANET_CONFIG` nodes go inside the storage `MODULE`:
+
+```cfg
+PLANET_CONFIG
+{
+    name = Kerbin
+    BIOME_CONFIG
+    {
+        name = ALL
+        situationOperating = Landed
+        minOperatingTemperature = 0C
+        maxOperatingTemperature = 60C
+        maxTemperature = 150C
+        maxInputRateMul = 1
+        maxOutputRateMul = 1
+        chargeRateMul = 1
+        chargeDecayRateMul = 1
+        passiveConsumptionRateMul = 1
+        volumeMul = 0.5
+    }
+}
+```
+
+`volumeMul` scales capacity (`maximumResources` or the selected resource's
+`amount`); `multiShared` still has one shared capacity. All six biome multipliers
+default to 1 and must be finite and nonnegative. Invalid multipliers disable the
+module with an error. `volumeMul` is not accepted in `SUPPORTED_RESOURCE`.
+
+Environmental fields use the ISRU parser: `disabled` (`disable` alias), operating
+and survivable altitude/G/temperature/pressure limits, repeated
+`situationOperating`/`situationDestructive`, and `depositCondition`. Temperature
+units and range validation are the same as ISRU. Lookup order is exact planet and
+biome, that planet's `ALL`, global planet `ALL` with exact biome, then global
+`ALL`/`ALL`. The selected node replaces defaults; nodes are not layered. Missing
+planet/biome names default to `ALL`; an empty planet node gets an unrestricted
+`ALL` biome. With no `PLANET_CONFIG`, storage behaves as before. With configured
+planets but no applicable node, operation is blocked.
+
+In flight, becoming non-operational or exceeding the current biome capacity
+**voids all contents**, including pending saved contents, rather than retaining
+only the amount that fits. A top-center KSP message and log warning explain the
+loss. Empty storage does not repeat the notification. Transfers are blocked while
+non-operational; once operational, the empty storage can be refilled. Survival
+limits and destructive situations explode the part. Restrictions apply even if
+the storage is switched Off; editor contents are not destroyed.
+
+Environmental voiding resets passive timers/paid-upkeep accounting without a
+refund. Ordinary biome changes that remain operational and within capacity do
+not destroy contents. Catch-up uses the current environment, not a reconstructed
+history of unloaded biome crossings. Environmental voiding is distinct from
+`PINPUT_RESOURCE`'s `VOID` failure action described below.
+
+Storage has no converter batches: biome `INPUT_RESOURCE`/`OUTPUT_RESOURCE` nodes
+and ISRU-only multipliers are rejected instead of silently doing nothing.
 
 ## Passive inputs
 
