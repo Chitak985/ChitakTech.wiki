@@ -62,7 +62,11 @@ KHEMISTRYISRU_RECIPE
     // Multiple recipeType, recipeSubtype, and recipeSubsubtype can be included
 
     // Charging
-    // Uses General Charging Logic
+    // Uses General Charging Logic for charge resources and chargeRate.
+    chargeThreshold = 90  // Minimum charge percentage for work; inclusive, defaults to 90.
+    chargeDecayRateInactive = 0  // Percentage points/second while on, ready, and not working.
+    chargeDecayRateActive = 0  // Percentage points/second while working without charging.
+    chargeWhileRunning = false  // Allow charging and work together once at the threshold.
 
     // Settings
     // These are configurable variables by the player in a selector menu.
@@ -124,7 +128,9 @@ KHEMISTRYISRU_RECIPE
 			outMul = 1.0  // Multiplies output resource amount
 			speedMul = 1.0  // Multiplies recipeTime
 			chargeRateMul = 1.0  // Multiplies chargeRate
-			chargeDecayMul = 1.0  // Multiplies chargeDecayRate
+			chargeDecayMul = 1.0  // Multiplies normal chargeDecayRate (recipe name: chargeDecay)
+            chargeDecayRateInactiveMul = 1.0  // Multiplies idle decay
+            chargeThresholdMul = 1.0  // Multiplies threshold; final percentage clamped to 0–100
 			chargeConMul = 1.0  // Multiplies charge consumption resource amount
 			passivePeriodMul = 1.0  // Multiplies the period in all PINPUT_RESOURCE
 			workersEngineersMul = 1.0  // Multiplies workersEngineers
@@ -360,7 +366,7 @@ Duplicate orders within a maintenance type, malformed conditions, and references
 Every stage accepts all 13 `BIOME_CONFIG` multipliers, each defaulting to `1`:
 
 `passiveMul`, `inMul`, `outMul`, `speedMul`, `chargeRateMul`, `chargeDecayMul`,
-`chargeConMul`, `passivePeriodMul`, `workersEngineersMul`, `workersPilotsMul`,
+`chargeDecayRateInactiveMul`, `chargeThresholdMul`, `chargeConMul`, `passivePeriodMul`, `workersEngineersMul`, `workersPilotsMul`,
 `workersScientistsMul`, `maxInteractionDistanceMul`, `maxDisplayDistanceMul`.
 
 The effective value is the biome multiplier multiplied by the current stage's
@@ -447,3 +453,31 @@ It covers ordering, parallel timers, chance, runtime/wall clocks, multiplier
 composition, repair conditions and consumption, config validation, and saved
 state. The actual in-game menus and KSP resource routing still require a flight
 test.
+
+## Charging readiness and decay
+
+The four charging values above can be set on a recipe or overridden by its MODULE.
+Rates are percentage points per second (1 removes one percentage point each second).
+Decay rates must be finite and non-negative; the configured threshold must be between
+0 and 100. Both new biome multipliers default to 1 and are also available in maintenance stages.
+There is no active-decay multiplier.
+
+A converter can work at **greater than or equal to** its effective charge threshold.
+Charging continues to 100%, then automatically finishes. Enable Charging can also
+top up a converter that is already on. Disable Charging leaves it on, allowing work
+if it still meets the threshold. Prepare converter stops charging and makes it ready
+when the threshold is met; Turn off converter stops both charging and work.
+
+Below the threshold, recipes pause and normal decay applies when charging is disabled,
+unavailable, or out of resources. Turning the converter off also uses normal decay.
+The existing normal rate is `chargeDecayRate` on the module or `chargeDecay` in a
+recipe, multiplied by `chargeDecayMul`.
+
+At or above the threshold, an on converter with no actual recipe progress uses
+`chargeDecayRateInactive`, including idle charging and waiting for inputs or output space.
+Actual recipe progress uses `chargeDecayRateActive` only when not charging.
+With `chargeWhileRunning = false`, charging pauses recipe work; disable charging to
+resume before reaching 100%. With `true`, work and charging can overlap above the
+threshold, without active decay during that overlap. The same rules apply to held
+partEVA converters. Charge falling below the threshold pauses work without voiding
+batch progress.
