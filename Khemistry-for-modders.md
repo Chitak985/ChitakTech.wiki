@@ -1,7 +1,9 @@
 # Khemistry for modders
 
+Note: While I often edit this and other pages myself, Codex often adds information about new DLL features here so I'm sorry for the AI-written text
+
 ## ModuleManager Patches
-The mod patches many things using the <code>:FINAL</code> patch order in ModuleManager. This means that Khemistry patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
+The mod patches many things using the `:FINAL` patch order in ModuleManager. This means that Khemistry patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
 
 ## Mod Support
 For mods whose author did not reach out for me to add support for their mod yet I see it as something that should have it, I add all of the patches and resources in my mod. For those who did, however, or asked me to, this is ideally what I'd want to do:
@@ -140,64 +142,11 @@ general remote console.
 - A stale `%TEMP%\khemistry-debug-session.json` can be deleted while KSP is closed; the
   next launch recreates it.
 
-## Khemistry Construction Overhaul
-
-KhemistryConstructionOverhaul keeps a per-save KSC material ledger alongside its
-ordinary construction-resource balances. The ledger stores full
-`KhemistryMaterialInstance` objects, including shape, size, per-unit volume, amount,
-and parameters. It has no capacity or material restrictions. Exact stacks use the
-normal material merge; the contaminated merge is never used at the KSC.
-
-Parts can require stored KSC materials with the same matching fields as an ISRU
-`INPUT_MATERIAL` (but without an `id`):
-
-```cfg
-MODULE
-{
-  name = KhemistryPart
-  MATERIAL_COST
-  {
-    name = Wood
-    shape = Log
-    size = none
-    amount = 2
-    PARAM_REQUIREMENTS
-    {
-      radius = EM0.5
-    }
-  }
-}
-```
-
-`name`, `shape`, and `size` must match. `amount` defaults to 1 and must be a positive
-integer. `PARAMS` may be used as an alias for `PARAM_REQUIREMENTS`; parameter
-conditions are checked even though they are intentionally omitted from the player-facing
-shortage message. A failed check reports `Missing [amount] of [name] with shape [shape]!`.
-Resource and material costs are validated before either ledger is changed,
-so a failed rollout does not partially charge the player.
-
-Use the material sender to move materials from any `KhemistryMaterialStorage` on its
-active vessel into the KSC ledger:
-
-```cfg
-MODULE
-{
-    name = KhemistryMaterialGeneratorPart
-    MaterialMaxVolume = 5.0  // Maximum amount * per-unit volume sent per activation, in m³
-}
-```
-
-The vessel must remain landed or splashed on the home body. Only whole material units
-are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`.
-The stock `batteryPack` receives this module from KhemistryConstructionOverhaul's stock
-patch. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario
-and restored using the same serialization as `KhemistryMaterialStorage`.
-
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
 - **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cs source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
 - **General Expressions**: These expressions are used in most places. They are simple strings but anything in square brackets is parsed as a KMathExpr expression. Below are some examples:
-```
+```cfg
 param = string[2*2+param]
 amount = [inputAmount*2]
 size = Radius-[radius*2]
@@ -222,7 +171,7 @@ radius2 = [(SETTING:radius)+2/3]
   When extending `KMathExpr.cs`, register a function with its scalar and range behavior together. `Monotone(...)` shares endpoint evaluation for monotone unary functions without internal domain holes; `CornerBounded(...)` shares corner evaluation for binary functions whose extrema occur at corners. Other functions need an explicit range policy, as `Pow` and `randf` do. Arbitrary functions cannot be safely bounded using endpoints or finite sampling alone.
 
 - **General Charging Logic**: Charging format and logic that is common across Khemistry part modules. Here is how it is defined in a config:
-```
+```cfg
 // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
 CHARGE_CON_NAMES  // If not included, the part will not have charging.
 {
@@ -238,7 +187,7 @@ chargeDecay = 70  // Percent per second to decrease the charge by if there are n
 
 ### Kerbal Logic (PartModule)
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
-```
+```cfg
 MODULE
 {
     name = KhemistryKerbal
@@ -298,7 +247,7 @@ configuration, failure actions, persistence, and migration instructions.
 ### FluidCell (PartModule)
 Used to create a part that can carry specific resources. Should only be used for EVA-related items.
 
-```
+```cfg
 MODULE
 {
     name = KhemistryFluidCell
@@ -319,40 +268,11 @@ MODULE
 
 ### MaterialStorage (PartModule)
 
-MaterialStorage accepts `PLANET_CONFIG` / `BIOME_CONFIG` inside its `MODULE`, using
-the same environmental limits, situations, deposits, temperature units, and
-exact-planet/exact-biome then `ALL` fallback rules as ISRU. Its **only multiplier**
-is `volumeMul` (default `1.0`, finite and nonnegative), which scales the configured
-capacity in m³. The stored materials' own per-unit volumes are unchanged.
-
-```cfg
-PLANET_CONFIG
-{
-    name = Kerbin
-    BIOME_CONFIG
-    {
-        name = ALL
-        minOperatingTemperature = 0C
-        maxOperatingTemperature = 60C
-        volumeMul = 0.5
-    }
-}
-```
-
-In flight, an exceeded capacity or non-operational environment **voids all
-contents** and posts one top-center message explaining the loss. Empty storage
-does not repeat the message. Destructive conditions explode the part. While
-non-operational, normal additions/removals, ISRU access, and KSC material sending
-are blocked. Editor contents are unaffected. No planet configs means the existing
-unrestricted behavior; configured planets without a matching node block operation.
-Storage does not support converter `INPUT_RESOURCE`/`OUTPUT_RESOURCE` nodes in
-biomes. MaterialStorage rejects all rate/ISRU multipliers; only `volumeMul` applies.
-The public `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled`
-checks current environmental availability.
+In flight, an exceeded capacity or non-operational environment caused by a BIOME_CONFIG will **void everything** and show a message explaining the loss. Empty storage does not repeat the message. Destructive conditions explode the part. While non-operational, normal additions/removals, ISRU access, and KSC material sending are blocked. Editor contents are unaffected. No PLANET_CONFIG means the existing unrestricted behavior; configured planets without a matching node block operation. Storage does not support converter `INPUT_RESOURCE`/`OUTPUT_RESOURCE` nodes in biomes. MaterialStorage rejects all rate/ISRU multipliers; only `volumeMul` applies. The public `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled` checks current environmental availability.
 
 Stores full `KhemistryMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from KhemistryAdvancedStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
 
-```
+```cfg
 MODULE
 {
 	name = KhemistryMaterialStorage
@@ -370,6 +290,22 @@ MODULE
 	{  // Empty node will error out
 		param = EM1.0  // Parameter Comparison Equations are used
 	}
+
+	PLANET_CONFIG  // Defaults to an empty ALL, there can be multiple
+	{
+		name = Kerbin
+		BIOME_CONFIG  // Defaults to an empty ALL, there can be multiple
+		{
+			name = ALL
+
+			// Accepts all the BIOME_CONFIG conditions that may destroy or deactivate the storage
+			minOperatingTemperature = 0C
+			maxOperatingTemperature = 60C
+
+			// Only multiplier, this will multiply the maximum volume
+			volumeMul = 0.5
+    		}
+	}
 }
 ```
 
@@ -381,7 +317,7 @@ A battery that degrades over time and reduces its maximum capacity to 0. Can wor
 ### Deposit Definition (Top Level Node)
 Defines what is essentially a point with resources, size, and a model.
 
-```
+```cfg
 KHEMISTRY_RESOURCE_DEPOSIT
 {
     type = surface               // Can be surface (surface and underground deposit), surfaceOnly (only surface deposit), or underground (only underground deposit). Will fail to load if this is not defined.
@@ -404,7 +340,7 @@ KHEMISTRY_RESOURCE_DEPOSIT
 ### Material Definition (Top Level Node)
 A material definition containing its name, allowed shapes, and parameters.
 
-```
+```cfg
 KHEMISTRY_MATERIAL
 {
     name = Raw Bloom Iron  // Required unique name of the material, used in displays and identification
@@ -450,7 +386,7 @@ KHEMISTRY_MATERIAL
 ### Parallax Tree Scatter Entry (Top Level Node)
 An entry for Khemistry that defines a ParallaxContinued tree scatter. Used for chopping down trees and other interactions.
 
-```
+```cfg
 // Good idea to have this NEEDS
 KHEMISTRY_PARALLAX_TREE:NEEDS[ParallaxContinued]
 {
@@ -460,3 +396,42 @@ KHEMISTRY_PARALLAX_TREE:NEEDS[ParallaxContinued]
     trunkHeight = 19.224249  // Height in meters of the trunk
 }
 ```
+
+## Khemistry Construction Overhaul
+
+KhemistryConstructionOverhaul has a list of materials and resources that are stored in the KSC, accessible with a toolbar button. The materials are stored as `KhemistryMaterialInstance` objects, including shape, size, per-unit volume, amount, and parameters. It has no capacity or material restrictions. Exact stacks use the normal material merge; the contaminated merge is never used at the KSC.
+
+Parts can require stored KSC materials with the same matching fields as an ISRU
+`INPUT_MATERIAL` (but without an `id`):
+
+```cfg
+MODULE
+{
+  name = KhemistryPart
+  MATERIAL_COST  // Multiple of these nodes can be used, each is a material required to build the part
+  {
+    name = Wood  // Name of the material
+    shape = Log  // Shape of the material
+    size = none  // Exact size of the material
+    amount = 2  // Amount of the material to consume, defaults to 1 and must be positive
+    PARAM_REQUIREMENTS  // Optional parameter requirements, can also be PARAMS
+    {
+      radius = EM0.5  // Uses Parameter Comparison Expressions
+    }
+  }
+}
+```
+Parameter conditions are checked even though they are intentionally omitted from the player-facing shortage message. A failed check reports `Missing [amount] of [name] with shape [shape]!`.
+
+Use the material sender to move materials from any `KhemistryMaterialStorage` on its
+active vessel into the KSC:
+
+```cfg
+MODULE
+{
+    name = KhemistryMaterialGeneratorPart
+    MaterialMaxVolume = 5.0  // Maximum amount * per-unit volume sent per activation, in m³
+}
+```
+
+The vessel must remain landed or splashed on the home body. Only whole material units are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario and restored using the same serialization as `KhemistryMaterialStorage`.
