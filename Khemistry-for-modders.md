@@ -1,6 +1,6 @@
 # Khemistry for modders
 
-Note: While I often edit this and other pages myself, Codex often adds information about new DLL features here so I'm sorry for the AI-written text
+Note: While I often edit this and other pages myself, Codex often adds information here and in some other pages so I'm sorry for the AI-written text
 
 ## ModuleManager Patches
 The mod patches many things using the `:FINAL` patch order in ModuleManager. This means that Khemistry patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
@@ -61,87 +61,6 @@ double for Unity's bundled JSON parser.
 References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
 and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
 
-## Khemistry Live Debug Tool for Codex
-This development tool connects Codex to the KSP test instance at
-`C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
-
-- `Khemistry.DebugBridge.dll` runs inside KSP and accesses KSP, Unity, Khemistry, and
-  Parallax on Unity's main thread.
-- `KhemistryDebugMcp.exe` is a local MCP server used by the `khemistry-debug` Codex
-  plugin. It never loads KSP assemblies itself.
-
-The programs communicate through a per-process Windows named pipe. On startup, the
-bridge writes a discovery file containing a random 256-bit session token to
-`%TEMP%\khemistry-debug-session.json`. The pipe accepts only the current session's
-token. The discovery file is removed when the bridge shuts down normally and stale
-files are safely rejected when no matching pipe exists.
-
-The bridge is a separate development DLL under `Khemistry\Debug\Plugins`. That folder
-is ignored by the repository's normal `Debug/` ignore rule, so the bridge is present in
-the symlinked test GameData but is not included in ordinary source commits or release
-packages. Remove that folder to disable all in-game debug access.
-
-### Build and update
-
-Run from PowerShell:
-
-```powershell
-& .\Tools\Install-KhemistryDebugTool.ps1
-```
-
-The script builds the regular Khemistry DLL, builds and installs the bridge into the
-symlinked mod, builds the MCP server, and updates the already-scaffolded personal plugin
-at `%USERPROFILE%\plugins\khemistry-debug`.
-
-After changing the MCP tool definitions or plugin files, reinstall the plugin and start
-a new Codex task so the new server definition is loaded. Changes confined to the KSP
-bridge require restarting KSP because Unity does not unload assemblies.
-
-### Available operations
-
-- Check/launch the configured KSP instance and read its current scene.
-- List loaded parts and stable part flight IDs/module indexes.
-- Inspect stock resources plus AdvancedStorage, fluid cells, material storage, kerbal
-  suit cells, and Khemistry converters.
-- Select a recipe and turn on/start/stop a converter.
-- Run a bounded converter observation that captures state before and after plus recent
-  Khemistry log messages.
-- Enumerate nearest active Parallax collider instances, including exact scatter name,
-  generated scale, position index, quad ID, distance, and collider state.
-- Read recent KSP logs and request screenshots.
-
-All KSP object access is queued and executed by `Update()` on Unity's main thread. A
-command times out after 30 seconds if the game is frozen or the main thread is blocked.
-Individual converter tests are capped at three minutes.
-
-### Recommended workflow
-
-1. Use `status`; use `launch_ksp` if necessary.
-2. Load a dedicated test save and flight. Main-menu inspection correctly reports that
-   no active vessel exists.
-3. Use `list_parts`, then pass its `flightId` and module `index` to inspection or action
-   tools.
-4. Inspect before invoking a state-changing tool.
-5. Use `run_converter_test` for repeatable converter checks, then inspect storage and
-   logs. Capture a screenshot when visual state matters.
-
-The bridge does not currently click stock UI, load a save from the main menu, teleport
-vessels, edit arbitrary fields, execute arbitrary C#, or shut down KSP. Those omissions
-keep the first version bounded and prevent accidental damage to normal saves. Full
-flight setup can be added later as named, allowlisted test scenarios rather than as a
-general remote console.
-
-### Troubleshooting
-
-- If `status` reports no bridge, confirm
-  `GameData\Khemistry\Debug\Plugins\Khemistry.DebugBridge.dll` exists and restart KSP.
-- If KSP exits while loading, inspect `KSP.log` for `[Khemistry Debug]` or assembly-loader
-  errors and verify that the bridge was built against the same test instance.
-- If Codex does not show the tools, reinstall `khemistry-debug@personal` and start a new
-  task. MCP tools are discovered when the task starts.
-- A stale `%TEMP%\khemistry-debug-session.json` can be deleted while KSP is closed; the
-  next launch recreates it.
-
 ## Khemistry Config Nodes
 This includes every config used by Khemistry with every supported value. Some important things to know:
 - **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cs source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
@@ -187,6 +106,7 @@ chargeDecay = 70  // Percent per second to decrease the charge by if there are n
 
 ### Kerbal Logic (PartModule)
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
+
 ```cfg
 MODULE
 {
@@ -227,22 +147,16 @@ MODULE
 ```
 
 ### ISRU (PartModule)
-KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! You can see the information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
+KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! You can see information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
 
 ### ISRU Recipe (Top Level Node)
-Recipe used and loaded by KhemistryISRU. You can see the information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
+Recipe used and loaded by KhemistryISRU. You can see information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
 
 ### AdvancedStorage (PartModule)
 Stores resource names and amounts in an internal dictionary without creating or exposing stock KSP `RESOURCE` tanks or resource bars. It can be configured for one resource, multiple selectable variants like a B9 part switch module, or multiple resources sharing the same capacity. It also supports resource filters, charging, passive consumption, and configurable failure results.
 
-Passive upkeep now uses `PINPUT_RESOURCE`, with the ISRU fields and a storage-only
-`condition`: `always` (default) runs only while On, including empty storage;
-`moreThan0` runs while contents exist, even Off or Charging. PAUSE blocks transfers
-without deleting cargo. The old passive-consumption lists and consequence fields
-are removed.
-
 See [AdvancedStorage](%5BPartModule%5D-KhemistryAdvancedStorage) for the full
-configuration, failure actions, persistence, and migration instructions.
+configuration, failure actions, and storage persistance.
 
 ### FluidCell (PartModule)
 Used to create a part that can carry specific resources. Should only be used for EVA-related items.
@@ -262,15 +176,17 @@ MODULE
     SUPPORTED_RESOURCES_SINGULAR  // Every resource in this is its own SUPPORTED_RESOURCES group
     {
         name = UltradenseXenonGas
+        name = OxygenGas
+        name = SolidNitrogen
     }
 }
 ```
 
 ### MaterialStorage (PartModule)
 
-In flight, an exceeded capacity or non-operational environment caused by a BIOME_CONFIG will **void everything** and show a message explaining the loss. Empty storage does not repeat the message. Destructive conditions explode the part. While non-operational, normal additions/removals, ISRU access, and KSC material sending are blocked. Editor contents are unaffected. No PLANET_CONFIG means the existing unrestricted behavior; configured planets without a matching node block operation. Storage does not support converter `INPUT_RESOURCE`/`OUTPUT_RESOURCE` nodes in biomes. MaterialStorage rejects all rate/ISRU multipliers; only `volumeMul` applies. The public `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled` checks current environmental availability.
+In flight, an exceeded capacity or non-operational environment caused by a BIOME_CONFIG will **void everything** and show a message explaining the loss. Empty storage does not repeat the message and destructive conditions explode the part. While non-operational all access to the storage is blocked. Editor contents are unaffected. No PLANET_CONFIG means the existing unrestricted behavior as it defaults to an empty one with `name = ALL`.
 
-Stores full `KhemistryMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from KhemistryAdvancedStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
+The public variables `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled` checks current environmental availability. It stores full `KhemistryMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from KhemistryAdvancedStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
 
 ```cfg
 MODULE
@@ -435,3 +351,84 @@ MODULE
 ```
 
 The vessel must remain landed or splashed on the home body. Only whole material units are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario and restored using the same serialization as `KhemistryMaterialStorage`.
+
+## Khemistry Live Debug Tool for Codex
+This development tool connects Codex to the KSP test instance at
+`C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
+
+- `Khemistry.DebugBridge.dll` runs inside KSP and accesses KSP, Unity, Khemistry, and
+  Parallax on Unity's main thread.
+- `KhemistryDebugMcp.exe` is a local MCP server used by the `khemistry-debug` Codex
+  plugin. It never loads KSP assemblies itself.
+
+The programs communicate through a per-process Windows named pipe. On startup, the
+bridge writes a discovery file containing a random 256-bit session token to
+`%TEMP%\khemistry-debug-session.json`. The pipe accepts only the current session's
+token. The discovery file is removed when the bridge shuts down normally and stale
+files are safely rejected when no matching pipe exists.
+
+The bridge is a separate development DLL under `Khemistry\Debug\Plugins`. That folder
+is ignored by the repository's normal `Debug/` ignore rule, so the bridge is present in
+the symlinked test GameData but is not included in ordinary source commits or release
+packages. Remove that folder to disable all in-game debug access.
+
+### Build and update
+
+Run from PowerShell:
+
+```powershell
+& .\Tools\Install-KhemistryDebugTool.ps1
+```
+
+The script builds the regular Khemistry DLL, builds and installs the bridge into the
+symlinked mod, builds the MCP server, and updates the already-scaffolded personal plugin
+at `%USERPROFILE%\plugins\khemistry-debug`.
+
+After changing the MCP tool definitions or plugin files, reinstall the plugin and start
+a new Codex task so the new server definition is loaded. Changes confined to the KSP
+bridge require restarting KSP because Unity does not unload assemblies.
+
+### Available operations
+
+- Check/launch the configured KSP instance and read its current scene.
+- List loaded parts and stable part flight IDs/module indexes.
+- Inspect stock resources plus AdvancedStorage, fluid cells, material storage, kerbal
+  suit cells, and Khemistry converters.
+- Select a recipe and turn on/start/stop a converter.
+- Run a bounded converter observation that captures state before and after plus recent
+  Khemistry log messages.
+- Enumerate nearest active Parallax collider instances, including exact scatter name,
+  generated scale, position index, quad ID, distance, and collider state.
+- Read recent KSP logs and request screenshots.
+
+All KSP object access is queued and executed by `Update()` on Unity's main thread. A
+command times out after 30 seconds if the game is frozen or the main thread is blocked.
+Individual converter tests are capped at three minutes.
+
+### Recommended workflow
+
+1. Use `status`; use `launch_ksp` if necessary.
+2. Load a dedicated test save and flight. Main-menu inspection correctly reports that
+   no active vessel exists.
+3. Use `list_parts`, then pass its `flightId` and module `index` to inspection or action
+   tools.
+4. Inspect before invoking a state-changing tool.
+5. Use `run_converter_test` for repeatable converter checks, then inspect storage and
+   logs. Capture a screenshot when visual state matters.
+
+The bridge does not currently click stock UI, load a save from the main menu, teleport
+vessels, edit arbitrary fields, execute arbitrary C#, or shut down KSP. Those omissions
+keep the first version bounded and prevent accidental damage to normal saves. Full
+flight setup can be added later as named, allowlisted test scenarios rather than as a
+general remote console.
+
+### Troubleshooting
+
+- If `status` reports no bridge, confirm
+  `GameData\Khemistry\Debug\Plugins\Khemistry.DebugBridge.dll` exists and restart KSP.
+- If KSP exits while loading, inspect `KSP.log` for `[Khemistry Debug]` or assembly-loader
+  errors and verify that the bridge was built against the same test instance.
+- If Codex does not show the tools, reinstall `khemistry-debug@personal` and start a new
+  task. MCP tools are discovered when the task starts.
+- A stale `%TEMP%\khemistry-debug-session.json` can be deleted while KSP is closed; the
+  next launch recreates it.
