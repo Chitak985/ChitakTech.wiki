@@ -1,77 +1,6 @@
 # KhemistryAdvancedStorage
 
-An internal resource container with selectable or shared-capacity storage, resource filters, optional charging, and optional ISRU-style passive inputs. Contents are not stock KSP resource bars.
-
-Rates `maxInputRate` and `maxOutputRate` are aggregate units per second across all resource names and callers, evaluated per physics tick; a negative rate means unlimited.
-
-Use STORED_RESOURCE for preloaded contents, not stock RESOURCE nodes for supported resources. Legacy supported stock tanks are migrated into the internal dictionary and removed; unrelated tanks remain unchanged.
-
-## Internal Function
-
-It stores contents in a private resource-name/amount dictionary.
-It does not create `PartResource` tanks or stock resource bars. Its existing Contents
-display remains available; mass and cost include the stored resources.
-
-`KhemistryISRU` vessel transfers and AdvancedStorage charging/passive consumption use
-the internal network, with ordinary KSP tanks as fallback. Suit and fluid-cell nearby
-selectors can directly transfer to/from AdvancedStorage. EVA converters retain their
-existing suit/held-cell routing; this does not grant automatic access to nearby vessels.
-
-## Module API
-
-- `GetStoredResources()` returns a copy of the dictionary.
-- `GetStoredAmount(name)` reads actual contents, even when blocked.
-- `GetResourceCapacity(name)` returns the biome-adjusted capacity for a supported
-  resource, independent of selection, stored contents, and transfer rates; unsupported
-  names return zero. For `multiShared`, this is the shared maximum, not reserved space.
-- `GetAvailableAmount(name)` and `GetAvailableSpace(name, fillAmount = 1)` include
-  current state, rates and capacity restrictions.
-- `TakeResource(name, amount)` and `PutResource(name, amount)` return positive units moved.
-- `RequestStoredResource(name, signedAmount)` follows KSP's sign convention: positive
-  consumes, negative produces; its return has the same sign as the actual transfer.
-
-## API Usage
-
-For vessel-wide access use
-`KhemistryResourceNetwork.Request(part, name, signedAmount, flowMode)`. It checks
-same-vessel connectivity, NO_FLOW/crossfeed restrictions, visits internal containers
-in resource-priority order, then lets KSP handle any remainder in ordinary tanks.
-Callers needing an immediate all-or-nothing transaction may supply a
-`List<KhemistryResourceNetwork.Transfer>` and call `Rollback(list)` on failure.
-Rollback returns each transfer to its exact source and refunds its rate allowance.
-Do not retain rollback lists across frames or roll back a successful transaction.
-
-## Stock Integration
-
-A flight addon wraps the default `IResourceBroker` used by stock `BaseConverter` /
-`ResourceConverter`. Their normal recipe input and output operations can then read,
-consume, and fill internal AdvancedStorage, subject to the same access restrictions.
-No placeholder, hidden, or temporary stock tanks are created. Normal stock tanks
-continue to work through the original broker.
-
-Shared capacity/rate quotas are reserved across a converter's resource names to keep
-one output from taking another's promised space. This is conservative: uneven
-multi-output recipes may run more slowly than an optimally allocated container.
-
-This is **not** a global patch of `Part.RequestResource`. Engines, stock transfer UI,
-stock catalyst/requirement checks that read tank totals directly, unloaded/background
-simulation, and mods using their own brokers are not automatically integrated. Other
-mods can explicitly use the public APIs above. The bridge leaves custom brokers alone
-and logs an error if the expected KSP broker fields are unavailable.
-
-## Testing
-
-Run with the .NET 10 SDK:
-
-```text
-dotnet run --project Tests/AdvancedStorage/AdvancedStorage.Tests.csproj -c Release
-```
-
-The harness compiles the production passive-input parser/runtime, storage dictionary, transfer network, and stock
-broker adapter against small KSP/Unity doubles. It checks conservation, shared
-capacity, transfer rates, save/load and legacy migration, stale selectors, exact
-rollback, stock input/output routing, shared output reservations, broker binding, passive conditions, failures, repairs, and persisted passive timers.
-It does not substitute for a KSP flight test or simulate the complete stock converter.
+An internal resource container with selectable or shared-capacity storage, resource filters, optional charging, and optional passive inputs. Contents are not stock KSP resource bars. Use STORED_RESOURCE for preloaded contents, not stock RESOURCE nodes for supported resources.
 
 ## Resource and biome multipliers
 
@@ -152,42 +81,6 @@ not destroy contents. Catch-up uses the current environment, not a reconstructed
 history of unloaded biome crossings. Environmental voiding is distinct from
 `PINPUT_RESOURCE`'s `VOID` failure action described below.
 
-Storage has no converter batches: biome `INPUT_RESOURCE`/`OUTPUT_RESOURCE` nodes
-and ISRU-only multipliers are rejected instead of silently doing nothing.
-
-## Passive inputs
-
-Add any number of `PINPUT_RESOURCE` nodes directly inside the storage's `MODULE`.
-These use the same parser and fields as KhemistryISRU passive inputs:
-
-| Field | Meaning |
-| --- | --- |
-| `name` | Required installed resource name. |
-| `amount` | Required finite positive amount per occurrence, not per second. |
-| `period` | Finite positive seconds between occurrences; defaults to 1. |
-| `flowmode` | KSP resource flow mode; defaults to STAGE_PRIORITY_FLOW. |
-| `powerfail` | Failure action; defaults to PAUSE. |
-| `ignorePowerfail` | Defaults to false. If true, skip missing occurrences without a failure action. Available whole occurrences are still consumed. |
-| `condition` | `always` (default) or `moreThan0`; storage-only field. |
-
-- `always`: check and consume only when the container is **On**, including when empty.
-- `moreThan0`: check and consume whenever it has contents, even when **Off** or
-  **Charging**. Empty storage does not consume. Preserved unreadable legacy contents
-  also count as nonempty.
-- An inactive condition freezes its timer; it does not consume resources or trigger
-  failures. Charging completion counts only the On portion of that interval for
-  `always`.
-- No `PINPUT_RESOURCE` nodes means no passive upkeep. Charging uses its separate,
-  unchanged `CHARGE_CON_NAMES` and `CHARGE_CON_AMOUNTS` configuration.
-- Elapsed timers, pause/maintenance state, paid-upkeep accounting, and pending refunds
-  are saved. Active upkeep catches up on reload using elapsed universal time; this is
-  not continuous simulation of unloaded stock tanks.
-- Saved timers match the full input definition rather than its position. Reordering
-  distinct inputs preserves their timers; changing a definition starts its timer and
-  paid-upkeep accounting afresh.
-- There are no recipe batches in storage. Its paid-upkeep ledger spans from initial
-  configuration (persisted across saves) until a non-PAUSE failure resets it.
-
 ### Failure actions
 
 | Action | Storage behavior |
@@ -212,18 +105,6 @@ Invalid amounts, periods, booleans, unknown resources, or conditions disable the
 storage with a logged error. As with ISRU, unrecognized `flowmode` or `powerfail`
 values log an error and fall back to STAGE_PRIORITY_FLOW or PAUSE. Legacy ISRU
 spellings `peirod` and `powefail` are accepted; use the correctly spelled fields.
-
-### Migrating old configs
-
-Remove `passiveConsumption`, `PASSIVE_CON_NAMES`, `PASSIVE_CON_AMOUNTS`,
-`passiveUnsatisfiedResult`, and `filledUnpoweredResult`. They no longer control
-storage behavior. Convert each old passive rate to a PINPUT_RESOURCE with that
-amount and `period = 1`, then choose the condition and failure action explicitly.
-The old Off/Void/Destroy/Boiloff consequences are removed; there is no automatic
-conversion of their configuration. To disable passive consumption, omit all PINPUT_RESOURCE
-nodes. Existing stored contents are retained.
-
-## Config
 
 ### Resource-specific capacities for multi storage
 
@@ -274,48 +155,117 @@ resource and must be emptied before switching.
 - Loading existing contents above a newly reduced maximum does not delete them.
   Further filling is blocked until there is room; withdrawal remains possible.
 
-### Shared-capacity example
+## Example Config
 
 ```cfg
 MODULE
 {
     name = KhemistryAdvancedStorage
     storageType = multiShared  // single, multi (one selectable resource), or multiShared
-    maximumResources = 1000.0 // Shared across names for multiShared
-    chargingRequired = true
-    maxInputRate = 10.0       // Units/second; omit for unlimited
-    maxOutputRate = 10.0
-    chargeRate = 50.0         // Charge percentage/second
-    chargeDecayRate = 5.0
+    maximumResources = 1000.0  // Maximum total capacity in resource units
+    chargingRequired = true  // Whether the storage uses charging
+    maxInputRate = 10.0  // Units/second; omit or use negative for unlimited
+    maxOutputRate = 10.0  // Units/second; omit or use negative for unlimited
+    chargeRate = 50.0  // Charge percentage per second
+    chargeDecayRate = 5.0  // Charge decay percentage per second when stopped charging and not fully charged
 
-    SUPPORTED_RESOURCES
+    SUPPORTED_RESOURCES  // List of resources for multi or multiShared
     {
         name = LiquidFuel
         name = Oxidizer
         name = MonoPropellant
     }
-    STORED_RESOURCE
+    STORED_RESOURCE  // Resources added in the editor automatically
     {
         name = LiquidFuel
         amount = 1
     }
     PINPUT_RESOURCE
     {
-        name = ElectricCharge
-        amount = 0.5
-        period = 1
-        flowmode = STAGE_PRIORITY_FLOW
-        powerfail = PAUSE
-        ignorePowerfail = false
-        condition = moreThan0 // Upkeep even when Off, but only with contents
+        name = MAXEnergy  // Resource to consume. Required
+        amount = 0.5  // Units of the resource to consume. Required
+        period = 1  // Seconds between consuming the resources. Defaults to 1
+        flowmode = STAGE_PRIORITY_FLOW  // Resource flow mode (uses stock ones). Defaults to STAGE_PRIORITY_FLOW
+        powerfail = PAUSE  // This can be one of the failure actions. Defaults to PAUSE
+        ignorePowerfail = false  // Ignore powerfail and keep trying to consume the resource. Defaults to false
+        condition = moreThan0 // moreThan0: consume even when off, but only with contents. always: always try to consume (default)
     }
-    CHARGE_CON_NAMES
+    CHARGE_CON_NAMES  // Resource names to use when charging
     {
-        name = ElectricCharge
+        name = LVEnergy
+        name = MVEnergy
     }
-    CHARGE_CON_AMOUNTS
+    CHARGE_CON_AMOUNTS  // Resource amounts to use every second when charging
     {
-        amount = 5.0
+        amount = 5.0  // Each corresponds with a resource based on the order
+        amount = 1.0
     }
 }
 ```
+
+## Internals Information
+
+It stores contents in a private resource-name/amount dictionary.
+It does not create `PartResource` tanks or stock resource bars. Its existing Contents
+display remains available; mass and cost include the stored resources.
+
+`KhemistryISRU` vessel transfers and AdvancedStorage charging/passive consumption use
+the internal network, with ordinary KSP tanks as fallback. Suit and fluid-cell nearby
+selectors can directly transfer to/from AdvancedStorage. EVA converters retain their
+existing suit/held-cell routing; this does not grant automatic access to nearby vessels.
+
+### Module API
+
+- `GetStoredResources()` returns a copy of the dictionary.
+- `GetStoredAmount(name)` reads actual contents, even when blocked.
+- `GetResourceCapacity(name)` returns the biome-adjusted capacity for a supported
+  resource, independent of selection, stored contents, and transfer rates; unsupported
+  names return zero. For `multiShared`, this is the shared maximum, not reserved space.
+- `GetAvailableAmount(name)` and `GetAvailableSpace(name, fillAmount = 1)` include
+  current state, rates and capacity restrictions.
+- `TakeResource(name, amount)` and `PutResource(name, amount)` return positive units moved.
+- `RequestStoredResource(name, signedAmount)` follows KSP's sign convention: positive
+  consumes, negative produces; its return has the same sign as the actual transfer.
+
+### API Usage
+
+For vessel-wide access use
+`KhemistryResourceNetwork.Request(part, name, signedAmount, flowMode)`. It checks
+same-vessel connectivity, NO_FLOW/crossfeed restrictions, visits internal containers
+in resource-priority order, then lets KSP handle any remainder in ordinary tanks.
+Callers needing an immediate all-or-nothing transaction may supply a
+`List<KhemistryResourceNetwork.Transfer>` and call `Rollback(list)` on failure.
+Rollback returns each transfer to its exact source and refunds its rate allowance.
+Do not retain rollback lists across frames or roll back a successful transaction.
+
+### Stock Integration
+
+A flight addon wraps the default `IResourceBroker` used by stock `BaseConverter` /
+`ResourceConverter`. Their normal recipe input and output operations can then read,
+consume, and fill internal AdvancedStorage, subject to the same access restrictions.
+No placeholder, hidden, or temporary stock tanks are created. Normal stock tanks
+continue to work through the original broker.
+
+Shared capacity/rate quotas are reserved across a converter's resource names to keep
+one output from taking another's promised space. This is conservative: uneven
+multi-output recipes may run more slowly than an optimally allocated container.
+
+This is **not** a global patch of `Part.RequestResource`. Engines, stock transfer UI,
+stock catalyst/requirement checks that read tank totals directly, unloaded/background
+simulation, and mods using their own brokers are not automatically integrated. Other
+mods can explicitly use the public APIs above. The bridge leaves custom brokers alone
+and logs an error if the expected KSP broker fields are unavailable.
+
+### Testing
+
+Run with the .NET 10 SDK:
+
+```text
+dotnet run --project Tests/AdvancedStorage/AdvancedStorage.Tests.csproj -c Release
+```
+
+The harness compiles the production passive-input parser/runtime, storage dictionary, transfer network, and stock
+broker adapter against small KSP/Unity doubles. It checks conservation, shared
+capacity, transfer rates, save/load and legacy migration, stale selectors, exact
+rollback, stock input/output routing, shared output reservations, broker binding, passive conditions, failures, repairs, and persisted passive timers.
+It does not substitute for a KSP flight test or simulate the complete stock converter.
