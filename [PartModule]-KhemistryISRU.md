@@ -51,6 +51,68 @@ MODULE
 
 ## Recipes
 
+### Dropdown settings and typed SETTING imports
+
+A SETTING containing an OPTIONS node becomes a single-choice dropdown:
+
+```cfg
+SETTING
+{
+    name = Resource
+    var = resourceType
+    OPTIONS
+    {
+        option = Water
+        option = KerbinSand
+    }
+}
+OUTPUT_RESOURCE
+{
+    name = (SETTING:resourceType)
+    amount = 1
+}
+```
+
+Use repeated `option` values in selection order. The first option is always the
+default. Exactly one nonempty OPTIONS node is required for a dropdown, with
+nonempty literal option values. Setting variables remain unique and alphanumeric.
+If `min`, `max`, `mul1`, `mul2`, `default`, or `step` is also present, each
+is logged as an error and ignored; the dropdown remains usable.
+
+Dropdown settings insert text directly into recipe strings, including in the
+middle of a value: `value = parameter(SETTING:var)Count`. Examples of supported
+recipe fields include resource/material/cargo names, material shape and size,
+text material parameters, planet/biome names, scatter names, and control/worker
+rules. Nested recipe configuration is resolved too. There is no recursive
+SETTING expansion inside option definitions.
+
+Numeric settings still use the adjustment buttons. Use them directly in bare
+math, for example `recipeTime = 10*(SETTING:quantity)` or a numeric material
+parameter assignment `radius = (SETTING:radius)*2`. Numeric input-material
+conditions also work: `radius = EM(SETTING:radius)-0.1`. No brackets are needed.
+Legacy whole-field bracketed numeric expressions remain readable; brackets are
+not a way to insert numeric settings into literal strings.
+
+Types are checked at the import: a text option cannot enter a numeric expression,
+even when the selected text looks like a number. A numeric setting cannot be
+concatenated into a string. Such misuse invalidates the recipe/selection with a
+KSP.log error. Bare arithmetic material-parameter assignments are numeric; literal
+parameter text and equality conditions can use dropdown choices.
+
+Imports are recipe-only. They cannot change recipe identity or loading: the
+recipe's own name, recipeType/recipeSubtype/recipeSubsubtype, RECIPE_NAMES,
+RECIPE_MULTIPLIERS, and module-only values such as ConverterName are forbidden.
+Material IDs are also literal, not setting-controlled. Values inside a local
+RECIPE use the same rules as a top-level recipe (so its identity stays fixed).
+
+The shared parameters window supports both numeric rows and dropdown rows,
+including held partEVA converters. Cancel discards edits. Done validates and
+rebuilds the resolved recipe while stopped, refunds/resetting partial batch
+progress as before; an invalid selection keeps the previous values. Choices
+are saved by option text as well as index, so reordering OPTIONS preserves the
+selection. A removed option falls back to the first. Changing a choice does not
+mutate the shared recipe template or multiply its recipe scale again.
+
 ### Cargo-part inputs and outputs
 
 Recipes can consume and manufacture whole stock cargo inventory items:
@@ -139,6 +201,9 @@ KHEMISTRYISRU_RECIPE
         step = 0.1  // default to 1, step used by the amount changing buttons
         var = radius  // the variable name to use for the setting, must be alphanumeric
     }
+    // Alternatively, define OPTIONS { option = ... } with one option value per
+    // choice (use normal multi-line config braces). Do not include numeric fields
+    // in a dropdown SETTING. See "Dropdown settings and typed SETTING imports".
 
     // ParallaxContinued-related things
     PARALLAX_SCATTER  // Multiple nodes are more options of scatters to destroy
