@@ -11,40 +11,41 @@ MODULE
 {
 	name = KhemistryISRU
 
-    ConverterName = Cooler  // Name of the converter. Defaults to Converter or Kerbal if type is kerbalEVA
-    StartActionName = Start Cooler  // Name of the converter start button. Defaults to Start working
-    StopActionName = Stop Cooler  // Name of the converter stop button. Defaults to Stop working
+	ConverterName = Cooler  // Name of the converter. Defaults to Converter or Kerbal if type is kerbalEVA
+	StartActionName = Start Cooler  // Name of the converter start button. Defaults to Start working
+	StopActionName = Stop Cooler  // Name of the converter stop button. Defaults to Stop working
 
-    // Load recipes with these parameters
+	// Load recipes with these parameters
 	recipeType = cooling  // Load with this recipeType. Can also be kerbalEVA or partEVA. Optional
-    recipeSubtype = big  // Load with this recipeSubtype. Optional
-    recipeSubsubtype = highHeat  // Load with this recipeSubsubtype. Optional
-    RECIPE_NAMES  // Load recipes with these names. Ignores all recipe conditions. Optional
-    {
-        name = Cool Neutronium
-    }
+	recipeSubtype = big  // Load with this recipeSubtype. Optional
+	recipeSubsubtype = highHeat  // Load with this recipeSubsubtype. Optional
+	RECIPE_NAMES  // Load recipes with these names. Ignores all recipe conditions. Optional
+	{
+		name = Cool Neutronium
+	}
 
-    // Recipe multipliers
-    recipeMultiplier = 10   // Multiplies all inputs and outputs by this value. Defaults to 1
-    RECIPE_MULTIPLIERS  // For each recipe in RECIPE_NAMES, multiply that recipe’s inputs and outputs by the decimal. Each value corresponds with the resource with the exact same order. Length mismatch will cause an error. Optional
-    {
-        amount = 0.01
-    }
+	// Recipe multipliers
+	recipeMultiplier = 10   // Multiplies all inputs and outputs by this value. Defaults to 1
+	RECIPE_MULTIPLIERS  // For each recipe in RECIPE_NAMES, multiply that recipe’s inputs and outputs by the decimal. Each value corresponds with the resource with the exact same order. Length mismatch will cause an error. Optional
+	{
+		amount = 0.01
+	}
 
-    // Any KHEMISTRYISRU_RECIPE values/nodes to override/merge/add. Most nodes are added unless they are incompatible (same resource name resource input will override), and all values that can't be defined multiple times are always overridden.
+	// Any KHEMISTRYISRU_RECIPE values/nodes to override/merge/add. Most nodes are added unless they are incompatible (same resource name resource input will override), and all values that can't be defined multiple times are always overridden.
 
-    // Recipes added locally to this part, in addition to any recipes loaded by recipeTypes and RECIPE_NAMES.
-    // These are just KHEMISTRYISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
+	// Recipes added locally to this part, in addition to any recipes loaded by recipeTypes and RECIPE_NAMES.
+	// These are just KHEMISTRYISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
 	RECIPE
 	{
             ...
 	}
 
 	useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell. Defaults to false.
+	
 	// Fields below will error out when set if the ISRU is kerbalEVA or partEVA
 	maxInteractionDistance = 2  // Meters. Defaults to 7. Controls how far away the ISRU can be interacted with.
 	maxDisplayDistance = 2  // Meters. Defaults to 10. Controls how far away the ISRU will show its display fields like recipe progress.
-    workersCrewSamePart = false  // If workersType is CREW or EVA+CREW, this will only check those that are on the same part as the ISRU. Defaults to false
+	workersCrewSamePart = false  // If workersType is CREW or EVA+CREW, this will only check those that are on the same part as the ISRU. Defaults to false
 }
 ```
 
@@ -64,9 +65,9 @@ KHEMISTRYISRU_RECIPE
     // Charging
     // Uses General Charging Logic for charge resources and chargeRate.
     chargeThreshold = 90  // Minimum charge percentage for work; inclusive, defaults to 90.
-    chargeDecayRateInactive = 0  // Percentage points/second while on, ready, and not working.
-    chargeDecayRateActive = 0  // Percentage points/second while working without charging.
-    chargeWhileRunning = false  // Allow charging and work together once at the threshold.
+    chargeDecayRateInactive = 0  // Percentage points/second while on, ready, and not working. Defaults to 0.
+    chargeDecayRateActive = 0  // Percentage points/second while working without charging. Defaults to 0.
+    chargeWhileRunning = false  // Allow charging and work together once at the threshold. Defaults to false.
 
     // Settings
     // These are configurable variables by the player in a selector menu.
@@ -100,7 +101,7 @@ KHEMISTRYISRU_RECIPE
 		{
 			name = Grasslands  // Defaults to ALL, name of the biome to apply the conditions to
 
-            // All of the following are optional
+            // All of the following are optional and must be finite and non-negative
 			maxAltitude = 9  // Decimal meters for the maximum survivable altitude
 			minAltitude = 0  // Decimal meters for the minimum survivable altitude 
 			maxOperatingAltitude = 9  // Decimal meters for the maximum operable altitude
@@ -126,13 +127,13 @@ KHEMISTRYISRU_RECIPE
 			passiveMul = 1.0  // Multiplies PINPUT_RESOURCE resource amount
 			inMul = 1.0  // Multiplies input resource amount
 			outMul = 1.0  // Multiplies output resource amount
-			speedMul = 1.0  // Multiplies recipeTime
+			speedMul = 1.0  // Multiplies recipeTime. Must be positive
 			chargeRateMul = 1.0  // Multiplies chargeRate
 			chargeDecayMul = 1.0  // Multiplies normal chargeDecayRate (recipe name: chargeDecay)
             chargeDecayRateInactiveMul = 1.0  // Multiplies idle decay
             chargeThresholdMul = 1.0  // Multiplies threshold; final percentage clamped to 0–100
 			chargeConMul = 1.0  // Multiplies charge consumption resource amount
-			passivePeriodMul = 1.0  // Multiplies the period in all PINPUT_RESOURCE
+			passivePeriodMul = 1.0  // Multiplies the period in all PINPUT_RESOURCE. Must be positive
 			workersEngineersMul = 1.0  // Multiplies workersEngineers
 			workersPilotsMul = 1.0  // Multiplies workersPilots
 			workersScientistsMul = 1.0  // Multiplies workersScientists
@@ -160,9 +161,20 @@ KHEMISTRYISRU_RECIPE
         size = 1  // Required, the exact size of the material to accept
         amount = 2  // Defaults to 1, the amount of the material to consume, must be >0
 
-        PARAM_REQUIREMENTS  // Optional, any parameter requirements are here
+        // Optional, any parameter requirements are here
+        // PARAMS is a valid alias for it, but you cannot include both nodes
+        // No supported variables, only (SETTING:var) syntax is available
+        // If this doesn't pass, the recipe is rejected and the material and its parameters are logged
+        // While randf is supported, using it will evaluate it very inconsistently
+        PARAM_REQUIREMENTS
         {
-            param = EM(SETTING:radius)*2  // Numeric expression after EM; no square brackets
+            param = EM(SETTING:radius)*2  // General expression after EM/EL/L/M; no square brackets
+            param = EM2  // More than or equals to
+            param = EL2  // Less than or equals to
+            param = M2  // More than
+            param = L2  // Less than
+
+            strparam = hello[1+2]  // Direct comparison, can also use general expressions in brackets
         }
     }
 
@@ -206,12 +218,12 @@ KHEMISTRYISRU_RECIPE
         statusOptimal = Like New  // The optimal status shown when no maintenance is needed at all
         STAGE  // Stage of maintenance, usually of different severity. There can be multiple
         {
-            order = 1  // Order of the stage, stages with the lowest order happen last.
-            status = Normal  // Name of the stage displayed to the player
-            time = 500  // Seconds from the last maintenance stage for this to happen
+            order = 1  // Unique order of the stage, stages with the highest order happen first, lowest order happens last.
+            status = Normal  // Name of the stage displayed to the player. Required and must be non-empty
+            time = 500  // Seconds from the last maintenance stage for this to happen. Required and must be finite and positive
             timeIsRuntime = true  // Defaults to false, this means that the time only ticks down when the ISRU is running, not always
             ignoreOrder = true  // Defaults to false, this ignores order and lets the maintenance time happen in parallel. If it hits and is then fixed, the maintenance stage before it in order is activated
-            chance = 0.9  // Defaults to 1, the decimal percentage chance of the issue actually occuring once the time comes. This resets the timer back to 0 too
+            chance = 0.9  // Defaults to 1 and must be between 0 and 1 (inclusive), the decimal percentage chance of the issue actually occurring when the time comes. This resets the timer back to 0 too
 
             // Required maintenance stage order conditions, any of the values can repeat multiple times.
             // Multiple condition values are combined with an AND
@@ -233,7 +245,7 @@ KHEMISTRYISRU_RECIPE
                 amount = 1  // How many units of the resource are required
             }
 
-            fixTime = 10  // Seconeds to fix this maintenance issue
+            fixTime = 10  // Seconds to fix this maintenance issue. Defaults to 0
             autoFix = true  // Defaults to false, this would allow the issue to fix automatically
             canFix = true  // Defaults to true. If false, everything fixing-related is ignored and this maintenance stage cannot be fixed at all.
 
@@ -251,7 +263,7 @@ KHEMISTRYISRU_RECIPE
 
     // Seconds to complete one recipe. Required
     // This is a General Expression whose variables are limited to the
-    // INMAT, OUTMAT, and SETTING import syntax
+    // INMAT, OUTMAT, and SETTING import syntax is supported
     // Bare KMathExpr is also accepted, e.g. 86400*((INMAT:mat1:radius)/0.45)
     recipeTime = [100+(INMAT:mat1:amount)*2]
 
@@ -264,93 +276,18 @@ KHEMISTRYISRU_RECIPE
 }
 ```
 
-## Input material parameter conditions
-
-### Water units in the washing recipe
-
-Fluid water uses a cubic-centimeter unit convention: `amount = 50000` is 50 liters
-when each unit has `outVolume = 0.000001` cubic meters. `outVolume` is always
-**per unit**, not the total batch volume. Water producers must use that per-unit
-volume; existing differently sized water units are not automatically converted.
-The material's derived `m3 = DER[amount*volume]` remains in cubic meters for
-concentration calculations. The washing recipe retains its 0.049–0.051 m³ input
-stack filter; it does not automatically select arbitrary larger stacks.
-
-### Conditions
-
-`INPUT_MATERIAL` accepts either `PARAM_REQUIREMENTS` or its alias `PARAMS` (not both).
-All parameter conditions must match, including repeated names. For example,
-`height = EM(SETTING:height)-0.1` and `height = EL(SETTING:height)+0.1` together
-select heights within 0.1 of the setting. Both bounds are retained when recipes
-are copied or scaled. `shape` and `size` remain exact literal
-matches; this expression syntax applies to parameter conditions, not those fields.
-
-```cfg
-PARAM_REQUIREMENTS
-{
-    radius = EM(SETTING:radius)*2
-    height = L Sqrt(100)+5
-    label = log-[2+2]
-}
-```
-
-- `M`, `L`, `EM`, and `EL` mean `>`, `<`, `>=`, and `<=`, respectively. The
-  **entire remainder** is a KMathExpr expression: `EM2*3` compares against 6.
-  Do not write `EM[2*3]`. The stored parameter must be a finite number.
-- Without one of those uppercase prefixes, the condition is exact, case-sensitive
-  string equality. Square brackets insert expression results: `log-[2+2]` matches
-  `log-4`. Plain `2+2` remains the literal string `2+2`; `[2+2]` matches `4`,
-  but not `4.0`. Uppercase operator prefixes are reserved at the start of a condition.
-- Expressions may use KMathExpr constants/functions and `(SETTING:var)` only.
-  Bare variables such as `radius`, `size`, and `amount` are not available.
-  `INMAT` and `OUTMAT` are forbidden, including outside square brackets.
-  Setting variable names are case-sensitive and must belong to this recipe.
-- Validation uses setting defaults and does not draw random numbers. Invalid
-  conditions reject the recipe and log the material and parameter names.
-  At runtime the current saved settings are used for both previews and consumption.
-  A runtime expression error blocks that material operation and logs an error;
-  it never falls back to zero or silently drops the condition.
-- Conditions are resolved once per preview/removal operation, then reused for all
-  candidate stacks in that operation. A later operation can produce a different
-  `randf` result. Shared recipe templates are not modified.
-
-These extensions do not change `ALLOWED_MATERIAL` storage filters or construction
-`MATERIAL_COST` conditions, which retain literal comparisons.
-
-`recipeTime` accepts either bracket interpolation or a bare mathematical expression.
-For example, `86400*((INMAT:main:radius)/0.45)*((INMAT:main:height)/5)*randf(0.9,1.1)`
-uses the actual matching input material's dimensions, not the setting values themselves.
-Settings can therefore change the selected material and indirectly change duration.
-Only `INMAT`, `OUTMAT`, and `SETTING` imports are allowed as variables. Time must
-resolve to a finite positive number. The resolved duration is retained for the batch;
-changing settings while stopped resets partial progress and the cached duration.
-
 ## Maintenance
-Multiple maintenance types can coexist. Each type has one current stage and
-independent timers. Its name identifies its saved state on the converter, so
-switching recipes or crossing biomes does not reset its wear. Use different
-names for unrelated maintenance types in different recipes.
+Multiple maintenance types can coexist. Each type has one current stage and independent timers. Its name identifies its saved state on the converter, so switching recipes or crossing biomes does not reset its wear. Use different names for unrelated maintenance types in different recipes.
+
+Note that this is different from `PINPUT_RESOURCE`'s `MAINT` powerfail.
 
 ### Various information
 
-- Each stage requires a unique integer `order`, a nonempty `status`, and finite
-  positive `time` in seconds. Highest orders happen first; lowest happen last.
-- Initially the type shows `statusOptimal` and applies no maintenance multipliers.
-  When a stage activates, its `status` and multipliers replace the preceding stage's.
-- Normal stage timers begin after their preceding stage activates. The first
-  stage's timer begins in the optimal state.
-- `ignoreOrder = true` starts that stage's timer in parallel from the optimal
-  state. It may skip intervening stages. Once reached, earlier stages do not
-  overtake it. The default is `false`.
-- `timeIsRuntime = true` counts actual batch-processing seconds. Stopped,
-  unready, or blocked processing does not advance that clock. The default is
-  `false`, which uses game universal time, including elapsed time while unloaded;
-  that elapsed time is applied when the converter is simulated again.
-- `chance` is in `[0, 1]`, defaults to `1`, and is rolled when the stage timer
-  expires. A failed roll resets that timer and starts another interval.
-- Timers, the current stage, repair progress, pending manual repairs, and the
-  automatic-fixing toggle are saved. Runtime is not simulated retroactively
-  while unloaded. Repairs require a loaded converter and live requirements.
+- Initially the type shows `statusOptimal` and applies no maintenance multipliers. When a stage activates, its `status` and multipliers replace the preceding stage's.
+- Normal stage timers begin after their preceding stage activates. The first stage's timer begins in the optimal state.
+- `timeIsRuntime = true` counts actual batch-processing seconds. Stopped, unready, or blocked processing does not advance that clock. The default is `false`, which uses game universal time, including elapsed time while unloaded; that elapsed time is applied when the converter is simulated again.
+- `chance` is rolled when the stage timer expires. A failed roll resets that timer and starts another interval.
+- Timers, the current stage, repair progress, pending manual repairs, and the automatic-fixing toggle are saved. Runtime is not simulated retroactively while unloaded. Repairs require a loaded converter and live requirements.
 
 ### Stage history conditions
 Within a `STAGE`, these optional values gate its timer using the orders of stages that have occurred within the same named `MAINTENANCE` type and each repeated value adds another AND condition. `requiredOrderNOT` accepts one integer per value. AND and OR accept nonempty comma-separated lists of integers, with optional whitespace.
@@ -359,125 +296,56 @@ All conditions must pass before the timer starts or advances, including timers w
 
 History survives repairs, recipe switches, biome changes, and saves. Failed chance rolls do not count as occurrences. Skipped stages are not recorded, but a predecessor activated upon repair is recorded. Use `requiredOrderNOT` with the stage's own order to make that stage occur at most once.
 
-Duplicate orders within a maintenance type, malformed conditions, and references to undefined orders reject the recipe and log an error. Other maintenance types have independent order namespaces and histories. Older saves without history can recover only their currently active stage; earlier occurrences cannot be reconstructed reliably.
+Duplicate orders within a maintenance type, malformed conditions, and references to undefined orders reject the recipe and log an error. Other maintenance types have independent order namespaces and histories.
 
 ### Multipliers
 
-Every stage accepts all 13 `BIOME_CONFIG` multipliers, each defaulting to `1`:
-
-`passiveMul`, `inMul`, `outMul`, `speedMul`, `chargeRateMul`, `chargeDecayMul`,
-`chargeDecayRateInactiveMul`, `chargeThresholdMul`, `chargeConMul`, `passivePeriodMul`, `workersEngineersMul`, `workersPilotsMul`,
-`workersScientistsMul`, `maxInteractionDistanceMul`, `maxDisplayDistanceMul`.
-
-The effective value is the biome multiplier multiplied by the current stage's
-multiplier for each maintenance type. For example, biome `speedMul = 2` and
-maintenance `speedMul = 1.5` produce a recipe duration of `recipeTime * 3`.
-Within one maintenance type, only its current stage applies. Shared recipe and
-biome definitions are not modified.
-
-Multipliers must be finite and nonnegative. `speedMul` and `passivePeriodMul`
-must be strictly positive, just as in `BIOME_CONFIG`.
+Every stage accepts all `BIOME_CONFIG` multipliers, each defaulting to 1. The effective value is the biome multiplier multiplied by the current stage's multiplier for each maintenance type. For example, biome `speedMul = 2` and maintenance `speedMul = 1.5` produce a recipe duration of `recipeTime * 3`. Within one maintenance type, only its current stage applies. Shared recipe and biome definitions are not modified.
 
 ### Fixing
 
-The part menu shows each type and its current status in a Maintenance field.
-**Fix maintenance** starts a repair for every currently fixable issue. The
-**Auto maintenance fixing: On/Off** button toggles automatic repairs and
-defaults to Off. Automatic repair requires both this toggle and the active
-stage's `autoFix = true`. The same controls and statuses are available in the
-held `partEVA` converter menu.
+The part menu shows each type and its current status in a Maintenance field. **Fix maintenance** starts a repair for every currently fixable issue. The **Auto maintenance fixing: On/Off** button toggles automatic repairs and defaults to Off. Automatic repair requires both this toggle and the active stage's `autoFix = true`. The same controls and statuses are available in the held `partEVA` converter menu.
 
-- `fixTime` is the required repair time in seconds, defaulting to `0`.
-- Multiple `RESOURCE_TO_FIX` entries are supported. All required quantities
-  are consumed together when the repair finishes, using the converter's normal
-  resource route (including AdvancedStorage, or the relevant EVA fluid cells).
-- `RESOURCE_TO_FIX_NC` entries check resources present on the vessel without
-  consuming them. If the same resource is both consumed and non-consumed, the
-  non-consumed quantity must remain after the repair.
-- Every fixer count defaults to `0` and must be a nonnegative integer.
-  `fixersEngineers`, `fixersPilots`, and `fixersScientists` count nearby EVA
-  Kerbals. `fixersCrewEngineers`, `fixersCrewPilots`, and `fixersCrewScientists`
-  count seated crew on this vessel. Both sets of requirements must be met.
-- EVA fixers must be within the converter's effective interaction distance.
-  Suit and inventory converters use a physical range of 7 meters.
-- `fixersCrewSamePart = true` limits seated crew to the converter's part;
-  it defaults to `false`.
-- Missing supplies, non-consumed resources, or fixers pause repair progress.
-  Supplies are not reserved while waiting. Turning automatic fixing off pauses
-  an automatic repair; a manually requested repair continues.
-- Completing a repair returns to the preceding stage in descending order,
-  even if a parallel timer had skipped that stage. Repairing the first stage
-  returns to `statusOptimal`. The repaired stage's timer resets to zero;
-  other parallel timers keep their age.
-- Wear can continue during repairs. If a later stage activates, it replaces
-  the old repair and its progress. No repair supplies have been consumed yet.
-- `canFix = false` makes the stage permanent and ignores all its repair fields.
-  `autoFix` defaults to `false`; `canFix` defaults to `true`.
+- Multiple `RESOURCE_TO_FIX` entries are supported. All required quantities are consumed together when the repair finishes, using the converter's normal resource route (including AdvancedStorage, or the relevant EVA fluid cells).
+- `RESOURCE_TO_FIX_NC` entries check resources present on the vessel without consuming them. If the same resource is both consumed and non-consumed, the non-consumed quantity must remain after the repair.
+- Every fixer count defaults to `0` and must be a nonnegative integer. `fixersEngineers`, `fixersPilots`, and `fixersScientists` count nearby EVA
+  Kerbals. `fixersCrewEngineers`, `fixersCrewPilots`, and `fixersCrewScientists` count seated crew on this vessel. Both sets of requirements must be met.
+- EVA fixers must be within the converter's effective interaction distance. Suit and inventory converters use a physical range of 7 meters.
+- Missing supplies, non-consumed resources, or fixers pause repair progress. Supplies are not reserved while waiting. Turning automatic fixing off pauses an automatic repair; a manually requested repair continues.
+- Completing a repair returns to the preceding stage in descending order, even if a parallel timer had skipped that stage. Repairing the first stage returns to `statusOptimal`. The repaired stage's timer resets to zero; other parallel timers keep their age.
+- Wear can continue during repairs. If a later stage activates, it replaces the old repair and its progress. No repair supplies have been consumed yet.
 
-The existing `PINPUT_RESOURCE` `powerfail = MAINT` and Engineer maintenance
-button remain a separate failure mechanism.
+## Charging readiness and decay
+
+The four charging values above can be set on a recipe or overridden by its MODULE. Rates are percentage points per second (1 removes one percentage point each second). Decay rates must be finite and non-negative; the configured threshold must be between 0 and 100. Both new biome multipliers default to 1 and are also available in maintenance stages. There is no active-decay multiplier.
+
+A converter can work at **greater than or equal to** its effective charge threshold. Charging continues to 100%, then automatically finishes. Enable Charging can also top up a converter that is already on. Disable Charging leaves it on, allowing work if it still meets the threshold. Prepare converter stops charging and makes it ready when the threshold is met; Turn off converter stops both charging and work.
+
+Below the threshold, recipes pause and normal decay applies when charging is disabled, unavailable, or out of resources. Turning the converter off also uses normal decay. The existing normal rate is `chargeDecayRate` on the module or `chargeDecay` in a recipe, multiplied by `chargeDecayMul`.
+
+At or above the threshold, an on converter with no actual recipe progress uses `chargeDecayRateInactive`, including idle charging and waiting for inputs or output space. Actual recipe progress uses `chargeDecayRateActive` only when not charging. With `chargeWhileRunning = false`, charging pauses recipe work; disable charging to resume before reaching 100%. With `true`, work and charging can overlap above the threshold, without active decay during that overlap. The same rules apply to held partEVA converters. Charge falling below the threshold pauses work without voiding batch progress.
 
 ## Automated checks
 
 ### Expressions and material conditions
 
-The standalone harness links the production evaluator, condition resolver, and
-storage comparison helper without loading Unity or KSP:
+The standalone harness links the production evaluator, condition resolver, and storage comparison helper without loading Unity or KSP:
 
 ```powershell
 dotnet restore Tests/Expressions/Expressions.Tests.csproj --configfile Tests/Expressions/NuGet.Config
 dotnet run --project Tests/Expressions/Expressions.Tests.csproj -c Release --no-restore
 ```
 
-It covers numeric/string conditions, setting changes, forbidden imports and
-variables, invalid syntax/domains, every registered function's range behavior,
-power extrema, and random-free validation. In-game material routing still needs
-a KSP flight test.
+It covers numeric/string conditions, setting changes, forbidden imports and variables, invalid syntax/domains, every registered function's range behavior, power extrema, and random-free validation. In-game material routing still needs a KSP flight test.
 
-It also loads the checked-in `kerbalEva.cfg` through the production recipe loader
-with a simulated game host, checks material references against `materials.cfg`,
-and tests repeated dimension bounds, settings selection, scaling/copying, and
-dimension-dependent durations. The fixture reader assumes the declared mod
-dependencies are available; it does not run ModuleManager or Unity.
+It also loads the checked-in `kerbalEva.cfg` through the production recipe loader with a simulated game host, checks material references against `materials.cfg`, and tests repeated dimension bounds, settings selection, scaling/copying, and dimension-dependent durations. The fixture reader assumes the declared mod dependencies are available; it does not run ModuleManager or Unity.
 
 ### Maintenance
-The standalone test project compiles the production maintenance code with a
-small simulated game host, without loading Unity or KSP assemblies:
+The standalone test project compiles the production maintenance code with a small simulated game host, without loading Unity or KSP assemblies:
 
 ```powershell
 dotnet restore Tests/Maintenance/Maintenance.Tests.csproj --configfile Tests/Maintenance/NuGet.Config
 dotnet run --project Tests/Maintenance/Maintenance.Tests.csproj -c Release --no-restore
 ```
 
-It covers ordering, parallel timers, chance, runtime/wall clocks, multiplier
-composition, repair conditions and consumption, config validation, and saved
-state. The actual in-game menus and KSP resource routing still require a flight
-test.
-
-## Charging readiness and decay
-
-The four charging values above can be set on a recipe or overridden by its MODULE.
-Rates are percentage points per second (1 removes one percentage point each second).
-Decay rates must be finite and non-negative; the configured threshold must be between
-0 and 100. Both new biome multipliers default to 1 and are also available in maintenance stages.
-There is no active-decay multiplier.
-
-A converter can work at **greater than or equal to** its effective charge threshold.
-Charging continues to 100%, then automatically finishes. Enable Charging can also
-top up a converter that is already on. Disable Charging leaves it on, allowing work
-if it still meets the threshold. Prepare converter stops charging and makes it ready
-when the threshold is met; Turn off converter stops both charging and work.
-
-Below the threshold, recipes pause and normal decay applies when charging is disabled,
-unavailable, or out of resources. Turning the converter off also uses normal decay.
-The existing normal rate is `chargeDecayRate` on the module or `chargeDecay` in a
-recipe, multiplied by `chargeDecayMul`.
-
-At or above the threshold, an on converter with no actual recipe progress uses
-`chargeDecayRateInactive`, including idle charging and waiting for inputs or output space.
-Actual recipe progress uses `chargeDecayRateActive` only when not charging.
-With `chargeWhileRunning = false`, charging pauses recipe work; disable charging to
-resume before reaching 100%. With `true`, work and charging can overlap above the
-threshold, without active decay during that overlap. The same rules apply to held
-partEVA converters. Charge falling below the threshold pauses work without voiding
-batch progress.
+It covers ordering, parallel timers, chance, runtime/wall clocks, multiplier composition, repair conditions and consumption, config validation, and saved state. The actual in-game menus and KSP resource routing still require a flight test.
