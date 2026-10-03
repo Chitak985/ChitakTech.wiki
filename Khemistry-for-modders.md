@@ -47,6 +47,9 @@ not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted
 Discord is retried every 15 seconds without blocking gameplay. The fixed activity
 is sent once after each successful handshake; scene and gameplay events never
 update its text. Shutdown attempts to clear the activity, then closes the connection.
+Cancellation is dispatched to a background thread so blocking IPC cancellation
+callbacks cannot hold up the game thread. Reconnects and status reporting stop
+when shutdown begins; clearing the activity is best-effort.
 
 Check `Khemistry (DiscordPresence)` in KSP.log for connection status or rejection
 codes. Connection failures do not disable the mod. The application ID's validity,
@@ -105,6 +108,32 @@ chargeDecay = 70  // Percent per second to decrease the charge by if there are n
 ```
 
 ### Kerbal Logic (PartModule)
+
+When KhemistryConstructionOverhaul is installed and initialized, the kerbal has
+**Send stored resources to the KSC** and **Send stored materials to the KSC**
+buttons (only for suit cells that exist). The active EVA kerbal must be landed
+or splashed on the home body, just like the vessel senders.
+
+Resource sending reads the suit cell's dictionary, never stock PartResources.
+Material sending selects a particular stack in the material suit cell and keeps
+its shape, size, volume, and parameters. The KSC uses normal merges only, never
+contamination merges. Inventory-held cells are not drained by these buttons;
+move their contents into the suit cell first.
+
+Optional values on the `KhemistryKerbal` MODULE:
+
+```cfg
+KSCResourceMaxAmount = 100  // Maximum resource units per send; default 100
+KSCMaterialMaxVolume = 1   // Maximum amount*volume per material send, in m³; default 1
+```
+
+Both limits must be finite and positive. Picking a resource or material sends up
+to that limit and what is currently available; materials are sent in whole units.
+An individual material unit larger than the volume limit cannot be sent. Location,
+availability, and destination acceptance are checked again when the selection is
+confirmed. Without ConstructionOverhaul, these controls remain hidden and
+Khemistry has no hard assembly dependency on it.
+
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
 
 ```cfg
@@ -167,6 +196,10 @@ MODULE
     name = KhemistryFluidCell
     ResourceMaxAmount = 75.0  // Default is 100.0. Maximum amount of resources in volume units the cell can carry.
     TransferDistance = 5.0  // Default is 10.0. Maximum distance in meters from the kerbal the cell can transfer resources to.
+    maxInputRate = -1  // Units/second transferred into the cell from nearby parts.
+    maxOutputRate = -1  // Units/second transferred out to nearby parts.
+    maxInputRateInternal = -1  // Units/second produced into this cell by an inventory partEVA processor.
+    maxOutputRateInternal = -1  // Units/second consumed from this cell by an inventory partEVA processor.
     // A node with the allowed resources, represented by name values. This is the internal name value of a RESOURCE_DEFINITION that the cell is able to carry. Having multiple will make the cell only support certain groups of resources, for example if the groups are A, B and A, C, adding B will make the fluid cell disallow C and only allow A.
     SUPPORTED_RESOURCES
     {
@@ -182,7 +215,36 @@ MODULE
 }
 ```
 
+Fluid-cell rates accept decimals. All four default to `-1`; any negative value
+means unlimited, and zero blocks that direction. Each cell has four independent
+budgets, each shared across **all** resources and callers, not a separate allowance
+for each resource. Budgets use simulation seconds and reset each physics tick;
+unused allowance does not accumulate. NaN/infinite config rates log an error and
+are treated as zero.
+
+Nearby-part transfers continue automatically until the requested amount is moved.
+They stop if the cell is removed, the target disappears, the kerbal leaves transfer
+range, or the cell becomes empty/full/incompatible. Temporarily unavailable targets
+(for example a rate-limited tank) pause the transfer. Use **Cancel Cell Transfers**
+to cancel all queued transfers on that kerbal. Starting another transfer in the
+same direction for the same cell replaces the previous one. Pending transfers
+are not saved across scene/save reloads; already transferred resources are saved.
+Unlimited transfers still finish immediately when both endpoints accept the full amount.
+
+Internal limits apply to this module's held cell, not the separate kerbal suit cell.
+A partEVA processor with `useSuitCell = true` can still use the suit cell for any
+unfulfilled remainder. Transaction rollbacks restore both contents and the original
+throughput allowance without using the opposite direction's allowance.
+Rates limit access, not storage capacity: contents are never discarded to enforce them.
+ISRU batch inputs/outputs remain atomic: a batch request larger than the available
+internal allowance for a physics tick cannot commit (unless suit-cell fallback can
+supply/accept the remainder). These limits do not turn recipe batches into streamed
+inputs/outputs; choose internal rates accordingly. External player transfers, by
+contrast, are queued and move incrementally.
+
 ### MaterialStorage (PartModule)
+
+**Material Storage Contents** opens the live material table, just like **Material Suit Cell Contents** on a kerbal. Each row ends with **Drop**, which opens an integer amount textbox with **OK** and **Cancel** at the bottom. OK permanently deletes that many units from that exact stack (not a spawned world object); deleting the full amount removes the row. Cancel changes nothing. Invalid amounts and amounts exceeding the currently available stack are rejected, including when a recipe changes contents while the selector is open. Partial deletion refreshes derived parameters.
 
 In flight, an exceeded capacity or non-operational environment caused by a BIOME_CONFIG will **void everything** and show a message explaining the loss. Empty storage does not repeat the message and destructive conditions explode the part. While non-operational all access to the storage is blocked. Editor contents are unaffected. No PLANET_CONFIG means the existing unrestricted behavior as it defaults to an empty one with `name = ALL`.
 
@@ -314,6 +376,14 @@ KHEMISTRY_PARALLAX_TREE:NEEDS[ParallaxContinued]
 ```
 
 ## Khemistry Construction Overhaul
+
+The KSC list has one persistent toolbar owner across scenes. Its button is removed
+from the launcher that created it when that launcher is destroyed or the save is exited.
+
+Construction checks reload missing cost data on editor-created parts from their
+matching `KhemistryPart` MODULE config. Invalid cost configurations still block
+construction, but the launch error names the offending part; detailed parsing errors
+appear under `KhemistryPart/OnLoad` in KSP.log.
 
 KhemistryConstructionOverhaul has a list of materials and resources that are stored in the KSC, accessible with a toolbar button. The materials are stored as `KhemistryMaterialInstance` objects, including shape, size, per-unit volume, amount, and parameters. It has no capacity or material restrictions. Exact stacks use the normal material merge; the contaminated merge is never used at the KSC.
 

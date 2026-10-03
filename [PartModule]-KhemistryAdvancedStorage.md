@@ -2,6 +2,80 @@
 
 An internal resource container with selectable or shared-capacity storage, resource filters, optional charging, and optional passive inputs. Contents are not stock KSP resource bars. Use STORED_RESOURCE for preloaded contents, not stock RESOURCE nodes for supported resources.
 
+## Degradation (single storage only)
+
+An optional `DEGRADATION` node inside the MODULE controls the usable **base**
+capacity without modifying `maximumResources`. Exactly one node is allowed,
+and only with `storageType = single`.
+
+```cfg
+DEGRADATION
+{
+    age = age+dt
+    damage = damage+(0.000001*dt)
+    currentCapacity = maxCapacity*(1-damage)
+}
+```
+
+Each value is a bare KMathExpr expression. Entries run in their original config
+order, top to bottom. A later entry sees values assigned above it in that same
+interval. Self-references and references to entries further down use their values
+from the preceding interval. All custom variables start at zero; `currentCapacity`
+starts at `maximumResources`. Names are case-insensitive, start with a letter or
+underscore, and contain only letters, digits, or underscores. Duplicate names,
+built-in constants/functions used as names, unknown expression variables, and
+invalid expressions are fatal configuration errors.
+
+`currentCapacity` is mandatory and is the only writable reserved variable.
+After all entries have evaluated, its finite result is clamped to
+`0..maximumResources`. Later entries in the same interval see its evaluated
+value before that final clamp; the next interval sees the clamped value. A
+non-finite result in any entry disables storage with an error; the failed
+interval does not partially commit variable updates.
+
+### Read-only variables
+
+| Variable | Value for this interval |
+| --- | --- |
+| `maxCapacity` | Original configured `maximumResources`, before degradation and biome multipliers |
+| `temp` | External temperature in kelvin, from the same runtime data as BIOME_CONFIG |
+| `pressure` | Pressure in kPa |
+| `accelG` | Acceleration in G |
+| `altitude` | Altitude above sea level in meters |
+| `dt` | Seconds in this elapsed-time simulation interval |
+| `storedAmount` | Stored resource units immediately before evaluating the node |
+| `throughputIn` | Units actually accepted since the previous evaluation, excluding rollbacks |
+| `throughputOut` | Units actually removed since the previous evaluation, excluding rollbacks |
+| `isInputting` | 1 if `throughputIn > 0`, otherwise 0 |
+| `isOutputting` | 1 if `throughputOut > 0`, otherwise 0 |
+| `fillPercentage` | `storedAmount/currentCapacity`, clamped to 0–1; at zero capacity, 0 if empty and 1 otherwise |
+
+Built-ins are snapshotted before evaluation, so changing `currentCapacity` does
+not recalculate `fillPercentage` midway through the node. This fraction uses the
+degradation base capacity; biome `volumeMul` is applied separately to usable
+storage capacity.
+
+### Timing, capacity loss, and persistence
+
+Degradation runs through the existing FixedUpdate elapsed-time processing, after
+charging/passive work for that interval. It also runs while switched off or
+environmentally disabled. Unloaded time uses the existing saved universal-time
+checkpoint and pending catch-up interval. Catch-up is evaluated as an elapsed
+interval with the environment available on return, not invented historical weather.
+
+The final usable capacity is `currentCapacity * volumeMul`. If degradation
+leaves contents above it, only the excess is silently discarded, without a
+message or warning. This discard does not count as output throughput.
+Environment-triggered voiding, passive-input consequences, charging, and rate
+limits retain their existing behavior.
+
+Numeric custom values, clamped `currentCapacity`, and pending throughput totals
+are saved in `DEGRADATION_STATE`. Expressions always come from the part config,
+not the save. Throughput totals are separate from transfer-rate tick budgets and
+reset after a successful degradation evaluation. A new custom variable starts
+at zero after a config update; removed variables are ignored. Storage without a
+DEGRADATION node is unchanged.
+
 ## Resource and biome multipliers
 
 Each singular `SUPPORTED_RESOURCE` node (still restricted to `storageType = multi`)
