@@ -78,6 +78,43 @@ DEGRADATION node is unchanged.
 
 ## Resource and biome multipliers
 
+### Shared-capacity resource weights
+
+For `storageType = multiShared`, an optional `SUPPORTED_RESOURCE_VOL_MUL`
+node assigns a capacity cost per resource unit. Its repeated `amount` values
+match the repeated `name` values in `SUPPORTED_RESOURCES` in config order:
+
+```cfg
+storageType = multiShared
+maximumResources = 10
+SUPPORTED_RESOURCES
+{
+    name = LiquidFuel
+    name = Oxidizer
+}
+SUPPORTED_RESOURCE_VOL_MUL
+{
+    amount = 1
+    amount = 2
+}
+```
+
+This stores at most 10 LiquidFuel, 5 Oxidizer, or a mixture such as 2 LiquidFuel
+and 4 Oxidizer. Used capacity is the sum of each stored amount multiplied by
+its weight. The shared limit remains `maximumResources * volumeMul`, including
+the active biome multiplier. The capacity display shows weighted usage; contents,
+mass, cost, saved amounts, and transfer rates still use actual resource units.
+Khemistry transfers and supported stock-converter transfers obey the same limit.
+
+Use exactly one multiplier node with one finite, strictly positive decimal
+`amount` for every supported resource. Fractional weights are allowed. Mismatched
+counts, duplicate resource names, unknown resource names, invalid numbers, or
+multiple multiplier nodes cause the entire multiplier list to be ignored with
+a warning. With no node, or an invalid node, every resource uses one capacity
+unit as before. The node has no effect on `single` or `multi` storage.
+Existing environment-triggered overcapacity behavior is unchanged, but checks
+weighted usage.
+
 Each singular `SUPPORTED_RESOURCE` node (still restricted to `storageType = multi`)
 can configure these finite, nonnegative multipliers, all defaulting to `1.0`:
 
