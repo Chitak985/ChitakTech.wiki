@@ -50,6 +50,62 @@ MODULE
 ```
 
 ## Recipes
+
+### Cargo-part inputs and outputs
+
+Recipes can consume and manufacture whole stock cargo inventory items:
+
+```cfg
+INPUT_CARGOPART
+{
+    name = evaRepairKit
+    amount = 1
+}
+OUPUT_CARGOPART
+{
+    name = evaRepairKit
+    amount = 2*(SETTING:quantity)
+}
+```
+
+`OUTPUT_CARGOPART` is also accepted as the correctly spelled alias for
+`OUPUT_CARGOPART`. Use the internal PART `name`, not its displayed title.
+Multiple entries are supported. These are recipe-level nodes, not BIOME_CONFIG
+nodes. Like resource entries, module overrides merge them by name within each
+node type.
+
+`amount` is a **bare KMathExpr expression**, without square-bracket
+interpolation. It can use `(SETTING:var)`, `(INMAT:id:field)`, and
+`(OUTMAT:id:field)` with the recipe's existing settings and material IDs.
+Cargo entries cannot define `id`, and there is no cargo-variable importer.
+The expression is evaluated at batch completion. Recipe multipliers and the
+active biome's input/output multiplier then apply to the corresponding count.
+The final count must be a finite, nonnegative integer no greater than
+2,147,483,647. Fractional counts block the batch rather than rounding or making
+partial parts; use an appropriate expression if rounding is needed. Zero skips
+that entry. A cargo-only recipe is valid, including one that only consumes cargo.
+
+- Normal converters use the ModuleInventoryPart on their own part, not other
+  inventories on the vessel.
+- kerbalEVA converters use that kerbal's inventory.
+- Held partEVA converters use the carrying kerbal's inventory, regardless of
+  `useSuitCell`. The running converter's own stored stack cannot be consumed.
+
+Inputs consume complete items, including any contents or saved state inside
+them. Outputs create default-prefab parts with ModuleCargoPart and nonnegative
+packed volume. Output planning accounts for slots, stack limits, packed volume,
+and mass (including resources in stored snapshots). Consumed inputs free space
+before outputs are checked. Nonpositive inventory mass/volume limits mean no
+limit, consistent with KSP's inventory flags.
+
+New outputs stack only with identical saved state, avoiding duplication of
+charge, fluid-cell contents, or other modified state in an existing stack.
+Different output stacks have independent snapshots. If cargo inputs are missing,
+an output part is invalid, or inventory capacity is insufficient, the batch is
+blocked with a status message and its resource/material changes are rolled back.
+Cargo has no dump-excess option. Inventory changes are published to KSP only
+after a successful batch, so they appear in the normal inventory and save with it.
+
 Top-level nodes used and loaded by the ISRU.
 
 ```
