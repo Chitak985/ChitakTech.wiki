@@ -51,34 +51,6 @@ MODULE
 
 ## Recipes
 
-### Dropdown settings and typed SETTING imports
-
-A SETTING containing an OPTIONS node becomes a single-choice dropdown:
-
-```cfg
-SETTING
-{
-    name = Resource
-    var = resourceType
-    OPTIONS
-    {
-        option = Water
-        option = KerbinSand
-    }
-}
-OUTPUT_RESOURCE
-{
-    name = (SETTING:resourceType)
-    amount = 1
-}
-```
-
-Use repeated `option` values in selection order. The first option is always the
-default. Exactly one nonempty OPTIONS node is required for a dropdown, with
-nonempty literal option values. Setting variables remain unique and alphanumeric.
-If `min`, `max`, `mul1`, `mul2`, `default`, or `step` is also present, each
-is logged as an error and ignored; the dropdown remains usable.
-
 Dropdown settings insert text directly into recipe strings, including in the
 middle of a value: `value = parameter(SETTING:var)Count`. Examples of supported
 recipe fields include resource/material/cargo names, material shape and size,
@@ -201,9 +173,18 @@ KHEMISTRYISRU_RECIPE
         step = 0.1  // default to 1, step used by the amount changing buttons
         var = radius  // the variable name to use for the setting, must be alphanumeric
     }
-    // Alternatively, define OPTIONS { option = ... } with one option value per
-    // choice (use normal multi-line config braces). Do not include numeric fields
-    // in a dropdown SETTING. See "Dropdown settings and typed SETTING imports".
+    // A different type of setting that appears as a dropdown.
+    // Can be used in strings inside a recipe that won't affect which is loaded with (SETTING:varName)
+    SETTING
+    {
+        name = Resource  // name of the setting, shown in selector as "{name}: {value}"
+        var = varName  // the variable name to use for the setting, must be alphanumeric
+        OPTIONS  // options to include in dropdown
+        {
+            option = Water
+            option = KerbinSand
+        }
+    }
 
     // ParallaxContinued-related things
     PARALLAX_SCATTER  // Multiple nodes are more options of scatters to destroy
