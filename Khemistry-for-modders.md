@@ -50,6 +50,10 @@ update its text. Shutdown attempts to clear the activity, then closes the connec
 Cancellation is dispatched to a background thread so blocking IPC cancellation
 callbacks cannot hold up the game thread. Reconnects and status reporting stop
 when shutdown begins; clearing the activity is best-effort.
+On Windows, the connection uses nonblocking local pipe operations, with short
+managed waits when idle or when the peer's buffer is full. It does not leave a
+blocking Mono pipe read pending while KSP shuts down. The quit handler logs
+`Discord shutdown requested; game thread released.` after requesting cleanup.
 
 Check `Khemistry (DiscordPresence)` in KSP.log for connection status or rejection
 codes. Connection failures do not disable the mod. The application ID's validity,
@@ -58,8 +62,17 @@ Linux/macOS and sandboxed desktop-client packaging also need platform testing.
 
 The isolated test harness in `Tests/DiscordPresence` uses a randomly named local
 pipe, never the user's Discord pipe. It tests framing, static payloads, ping/pong,
-acknowledgements, reconnects, timeouts, and cleanup. Its JSON adapter is a test
-double for Unity's bundled JSON parser.
+acknowledgements, reconnects, timeouts, and cleanup, including the Windows transport
+used in-game. It also checks idle server shutdown, interrupted requests, and full
+pipe buffers. Its JSON adapter is a test double for Unity's bundled JSON parser;
+these automated tests do not replace an actual KSP/Mono exit test.
+
+The optional development debugging bridge also uses this nonblocking Windows
+transport. It stops on both application quit and component destruction, including
+when no debugger has connected or a debugger leaves a request incomplete. Its
+quit marker is `[Khemistry Debug] Bridge shutdown requested; game thread released.`
+Both updated DLLs (`Khemistry.dll` and, when installed,
+`Debug/Plugins/Khemistry.DebugBridge.dll`) are needed to cover both connections.
 
 References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
 and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
