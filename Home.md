@@ -1,29 +1,29 @@
-# Welcome to the Khemistry wiki!
-<img width="512" height="256" alt="Khemistry logo" src="https://github.com/user-attachments/assets/84169f16-5697-4f95-bb8f-76a8043de92f"/>
+# Welcome to the ChitakTech wiki!
+<img width="512" height="256" alt="ChitakTech logo" src="https://raw.githubusercontent.com/Chitak985/khemistry/refs/heads/main/ChitakTech/Flags/Logo.png"/>
 
-Khemistry is a mod that adds extensive chemistry to KSP by adding every single chemical and other complicated resources, making the game more realistic.
+ChitakTech is a mod that adds extensive chemistry to KSP by adding every single chemical and other complicated resources, making the game more realistic.
 
-If you would like to add support for Khemistry in your mod or need help as a KSP modder interacting with Khemistry, [go here](https://github.com/Chitak985/khemistry/wiki/Khemistry-for-modders).
+If you would like to add support for ChitakTech in your mod or need help as a KSP modder interacting with ChitakTech, [go here](https://github.com/Chitak985/khemistry/wiki/ChitakTech-for-modders).
 
-If you want to look through the current part list, use the configs in Khemistry/Parts and the [Part Catalog](https://github.com/Chitak985/khemistry/wiki/Part-Catalog).
+If you want to look through the current part list, use the configs in ChitakTech/Parts and the [Part Catalog](https://github.com/Chitak985/khemistry/wiki/Part-Catalog).
 
 ## Mod Support
-Khemistry supports many mods, however it may also support multiple versions. You can navigate to GameData/Khemistry/KhemistryModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
+ChitakTech supports many mods, however it may also support multiple versions. You can navigate to GameData/ChitakTech/ChitakTechModSupport.cfg and select versions of some of the mods you may have installed. Not doing so yet having the supported mods installed may lead to issues with the game.
 
 ## Storage
-Parts with KhemistryAdvancedStorage may require charging, fulfilling passive consumption, or just turning on/off the container. These won't work with non-Khemistry engines and some other things that check part contents directly.
+Parts with ChitakTechStorage may require charging, fulfilling passive consumption, or just turning on/off the container. These won't work with non-ChitakTech engines and some other things that check part contents directly.
 
-Most other Khemistry parts use B9 Part Switch, however the selected resource for storage can only be configured when launching the vessel.
+Most other ChitakTech parts use B9 Part Switch, however the selected resource for storage can only be configured when launching the vessel.
 
 ## Materials
-Materials are the main way Khemistry tracks properties of complicated resources. They have an entire resource system dedicated to producing and storing them, so they won’t work with stock resources or unsupported mods. They also use KhemistryMaterialStorage and the Kerbal material suit cell for storage.
+Materials are the main way ChitakTech tracks properties of complicated resources. They have an entire resource system dedicated to producing and storing them, so they won’t work with stock resources or unsupported mods. They also use ChitakTechMaterialStorage and the Kerbal material suit cell for storage.
 
-They can have shapes, sizes, and internal parameters that make them different from other material instances. If you have KhemistryConstructionOverhaul installed, they are almost always used in construction.
+They can have shapes, sizes, and internal parameters that make them different from other material instances. ChitakTech's built-in construction system uses them for material costs.
 
 Some parts can output materials with configurable size, shape, and parameters to be able to match the specific requirements the mod sometimes requests. Note that these adjustments usually change the inputs and byproduct outputs of the converter.
 
-With KhemistryConstructionOverhaul, a material sender can deliver whole material
-instances from vessel `KhemistryMaterialStorage` modules to an unlimited, per-save KSC
+With the built-in construction system, a material sender can deliver whole material
+instances from vessel `ChitakTechMaterialStorage` modules to an unlimited, per-save KSC
 material ledger. VAB material costs match the stored material's name, shape, size, and
 configured parameter requirements. The KSC combines only exactly matching stacks and
 never performs contaminated material merges.
@@ -50,29 +50,29 @@ Unless you need the converter to run a precise number of cycles, this should be 
 The kerbal will continue operating the machine even if you switch away from them, but like with automatic machines, unloading them will pause everything temporarily.
 
 ## Power
-Making power is essential in Khemistry, whether you're making steam for some stamp mills or MAX energy for a planetary miner beam, you will always need it. Pretty much every part that consumes energy to do things will have a buffer to run for 1 second (another gregtech reference lol), however this doesn't apply to machines that require charging. You can also use transformers to step up or down voltages to provide power for machines easier, because a lot of machines use hundreds or even thousands of amps per second and you would usually keep them for a later tier and step down the power from a higher voltage.
+Making power is essential in ChitakTech, whether you're making steam for some stamp mills or MAX energy for a planetary miner beam, you will always need it. Pretty much every part that consumes energy to do things will have a buffer to run for 1 second (another gregtech reference lol), however this doesn't apply to machines that require charging. You can also use transformers to step up or down voltages to provide power for machines easier, because a lot of machines use hundreds or even thousands of amps per second and you would usually keep them for a later tier and step down the power from a higher voltage.
 
 ### Power for New Machines
 When you just acquired a Crude Circuit of the next tier, you may realize that you do not yet have Power Circuits for easy power and transformers. The only way to solve this is to build primitive power generators to get your first Basic and Power Circuits to unlock transformers and other power methods, however use the simple power generators as briefly as possible as they are very inefficient and overall bad. In some cases you may need to use transformers to get the voltages instead.
 
 ## Processing
-There are various processing chains in Khemistry, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
+There are various processing chains in ChitakTech, you can see all of them [here](https://github.com/Chitak985/khemistry/wiki/Processing-Lines).
 
 ## Converters
-Converters in Khemistry are not just special parts that require cooling. They can be found literally anywhere: on your kerbal, in their inventory, on a fusion reactor, pod... While there are some normal stock or SystemHeat converters that are as simple as pressing a button to start the converter or stop it, most are KhemistryISRU converters.
+Converters in ChitakTech are not just special parts that require cooling. They can be found literally anywhere: on your kerbal, in their inventory, on a fusion reactor, pod... While there are some normal stock or SystemHeat converters that are as simple as pressing a button to start the converter or stop it, most are ChitakTechISRU converters.
 
-Such converters may require charging before startup, have specific conditions they can work at, or only work when over a deposit. (often used in miners) They can also powerfail if a resource runs out (often energy), which can cause it to either pause, stop, void inputs, require maintenance, or explode (depends on the part). Some of these could be used from EVA, or even required to be used from EVA, such as a bloomery. Finally, the converter may be manual (press a button to run a cycle) or require kerbals to be near the part and be “occupied” by it. For manual converters, you can turn on automatic cycling for a kerbal to run cycles by themselves. Note that this will occupy the kerbal and make them unable to do anything else. See [KhemistryISRU](%5BPartModule%5D-KhemistryISRU) for more information about this ISRU.
+Such converters may require charging before startup, have specific conditions they can work at, or only work when over a deposit. (often used in miners) They can also powerfail if a resource runs out (often energy), which can cause it to either pause, stop, void inputs, require maintenance, or explode (depends on the part). Some of these could be used from EVA, or even required to be used from EVA, such as a bloomery. Finally, the converter may be manual (press a button to run a cycle) or require kerbals to be near the part and be “occupied” by it. For manual converters, you can turn on automatic cycling for a kerbal to run cycles by themselves. Note that this will occupy the kerbal and make them unable to do anything else. See [ChitakTechISRU](%5BPartModule%5D-ChitakTechISRU) for more information about this ISRU.
 
 ### Maintenance
 
-KhemistryISRU can develop maintenance issues in specific stages that change their operating
+ChitakTechISRU can develop maintenance issues in specific stages that change their operating
 multipliers. Use **Fix maintenance** to request repairs, or **Auto maintenance
 fixing: On/Off** to enable eligible automatic repairs. Repairs can require supplies,
 tools, nearby EVA Kerbals, seated crew, and time. See
-[KhemistryISRU](%5BPartModule%5D-KhemistryISRU) for configuration and stage-history rules.
+[ChitakTechISRU](%5BPartModule%5D-ChitakTechISRU) for configuration and stage-history rules.
 
 ## Resources
-Khemistry has thousands of resources. You can use the blue button on the toolbar to open the Khemistry Engineering Index to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
+ChitakTech has thousands of resources. You can use the blue button on the toolbar to open the ChitakTech Engineering Index to see all of them, as well as see what recipes they are used in/produced by. Here are also some resource types:
 
 ### Alloys
 Most alloys have the following format:
@@ -119,12 +119,12 @@ Generated for each celestial body, these all have the same display name due to s
 These resources can be found on the periodic table and their name always says "(Elementally Pure)" at the end. These are nearly impossible to obtain and have a small range of uses, being the purest possible substances. Some, such as Uranium, would decay and instantly lose their purity, so there are metastable versions that will never decay.
 
 ## Oil Processing
-Khemistry introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
+ChitakTech introduces very complicated oil refining processes, shown in the diagram below: (taken from [https://en.wikipedia.org/wiki/Petroleum_refining_processes](https://en.wikipedia.org/wiki/Petroleum_refining_processes))
 
 <img width="1028" alt="Oil diagram" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/RefineryFlow.png/500px-RefineryFlow.png"/>
 
 ## Ores & Mining
-While mining things haven't changed much, Khemistry adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common.
+While mining things haven't changed much, ChitakTech adds a custom ore and pressurized air type for every single celestial body. There are also specific resources for some regions of some planets, however those are not common.
 
 ### Deposits
 One thing that did change are deposits. Some things can only be found in an underground or above ground deposit, that is generated randomly for each save. They usually have specific biomes they are able to spawn in and there are converters that can mine them.

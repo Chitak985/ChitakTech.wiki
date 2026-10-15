@@ -1,32 +1,47 @@
-# Khemistry for modders
+# ChitakTech for modders
+
+## Package and API names
+
+The mod installs as `GameData/ChitakTech`, with `ChitakTech.dll` containing both
+the part modules and construction system. Configuration references must use the
+current `ChitakTech...` module classes (`ChitakTechStorage` for resource storage),
+`CHITAKTECH...` definition nodes, and `ChitakTech/...` asset URLs. The math helper
+is `CTMathExpr`, and shared helpers are in `CTShared`. There is no old-name alias
+or automatic save migration.
+
+The optional debugger now uses `ChitakTech.DebugBridge.dll`, the
+`ChitakTechDebugMcp` executable, `CHITAKTECH_KSP_ROOT`, and the `chitaktech-debug`
+plugin identity. An existing external debugger plugin registration must be updated
+to the renamed executable; renaming this repository does not update installed
+desktop plugin registrations.
 
 Note: While I often edit this and other pages myself, Codex often adds information here and in some other pages so I'm sorry for the AI-written text
 
 ## ModuleManager Patches
-The mod patches many things using the `:FINAL` patch order in ModuleManager. This means that Khemistry patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
+The mod patches many things using the `:FINAL` patch order in ModuleManager. This means that ChitakTech patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
 
 ## Mod Support
 For mods whose author did not reach out for me to add support for their mod yet I see it as something that should have it, I add all of the patches and resources in my mod. For those who did, however, or asked me to, this is ideally what I'd want to do:
-- All resources should be inside Khemistry.
-  - Pretty much anything may be reused between mods so all resources should be inside Khemistry. This avoids having to define them twice and have recipe conflicts.
+- All resources should be inside ChitakTech.
+  - Pretty much anything may be reused between mods so all resources should be inside ChitakTech. This avoids having to define them twice and have recipe conflicts.
 - All "non-procedural procedural" resources, like KerbinOilsands or similar, will need to be inside the mod being supported.
   - They are so specific they are locked to a singular celestial body, they won't be needed if that body isn't present. This also reduces clutter quite a lot.
-- All processing recipes should be inside Khemistry.
+- All processing recipes should be inside ChitakTech.
   - These could be used for something else, and even though they use :NEEDS to not show up if the mod isn't installed, it's nice to keep all the recipes in the same place.
 - Any body-specific parts should be in the mod being supported.
-  - These aren't common, but having parts for completely different mods that only have one purpose just clutter Khemistry's Part folder is quite annoying. Obviously any parts for new kinds of recipes that are required by a mod will be in Khemistry and will always show up, even if that mod isn't installed.
+  - These aren't common, but having parts for completely different mods that only have one purpose just clutter ChitakTech's Part folder is quite annoying. Obviously any parts for new kinds of recipes that are required by a mod will be in ChitakTech and will always show up, even if that mod isn't installed.
 
 If you want to add mod support to my mod yourself, you can commit whatever is needed or pull request from a fork if you don’t have push access.
 
 ## Resources
-Most Khemistry resources have a `density` of 0.001 to make each unit be equal to one kilogram. They also often have a `volume` of 1 to easier assign a specific amount of resources to tanks.
+Most ChitakTech resources have a `density` of 0.001 to make each unit be equal to one kilogram. They also often have a `volume` of 1 to easier assign a specific amount of resources to tanks.
 
-## Khemistry Engineering Interface
-The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a khemistryDescription value to the resource.
+## ChitakTech Engineering Interface
+The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a chitaktechDescription value to the resource.
 
 ## Discord Rich Presence
 
-Rich Presence is embedded in Khemistry.dll and starts when KSP reaches the main menu.
+Rich Presence is embedded in ChitakTech.dll and starts when KSP reaches the main menu.
 It persists across scene/save changes and always sends the same activity:
 
 - Application ID: `1552454077361692794`
@@ -40,7 +55,7 @@ or native Discord SDK library is required.
 The Discord desktop client must be running and signed in, with activity sharing
 enabled in Discord. Browser-only Discord cannot supply this local connection.
 The displayed application name comes from the Discord application's name in the
-Developer Portal. Khemistry cannot override Discord privacy settings.
+Developer Portal. ChitakTech cannot override Discord privacy settings.
 
 The client uses local Discord IPC (Windows named pipes or Linux/macOS Unix sockets),
 not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted
@@ -55,7 +70,7 @@ managed waits when idle or when the peer's buffer is full. It does not leave a
 blocking Mono pipe read pending while KSP shuts down. The quit handler logs
 `Discord shutdown requested; game thread released.` after requesting cleanup.
 
-Check `Khemistry (DiscordPresence)` in KSP.log for connection status or rejection
+Check `ChitakTech (DiscordPresence)` in KSP.log for connection status or rejection
 codes. Connection failures do not disable the mod. The application ID's validity,
 account visibility, and actual profile rendering still require a live KSP/Discord test;
 Linux/macOS and sandboxed desktop-client packaging also need platform testing.
@@ -70,17 +85,17 @@ these automated tests do not replace an actual KSP/Mono exit test.
 The optional development debugging bridge also uses this nonblocking Windows
 transport. It stops on both application quit and component destruction, including
 when no debugger has connected or a debugger leaves a request incomplete. Its
-quit marker is `[Khemistry Debug] Bridge shutdown requested; game thread released.`
-Both updated DLLs (`Khemistry.dll` and, when installed,
-`Debug/Plugins/Khemistry.DebugBridge.dll`) are needed to cover both connections.
+quit marker is `[ChitakTech Debug] Bridge shutdown requested; game thread released.`
+Both updated DLLs (`ChitakTech.dll` and, when installed,
+`Debug/Plugins/ChitakTech.DebugBridge.dll`) are needed to cover both connections.
 
 References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
 and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
 
-## Khemistry Config Nodes
-This includes every config used by Khemistry with every supported value. Some important things to know:
-- **KMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [KMathExpr.cs source file](https://github.com/Chitak985/khemistry/blob/main/KhemistryDLLs/Khemistry/KMathExpr.cs).
-- **General Expressions**: These expressions are used in most places. They are simple strings but anything in square brackets is parsed as a KMathExpr expression. Below are some examples:
+## ChitakTech Config Nodes
+This includes every config used by ChitakTech with every supported value. Some important things to know:
+- **CTMathExpr Expressions**: This is supported by some values and allows you to do mathematical expressions with a variety of variables. You can see every function and constant at the top of the [CTMathExpr.cs source file](https://github.com/Chitak985/khemistry/blob/main/ChitakTechDLLs/ChitakTech/CTMathExpr.cs).
+- **General Expressions**: These expressions are used in most places. They are simple strings but anything in square brackets is parsed as a CTMathExpr expression. Below are some examples:
 ```cfg
 param = string[2*2+param]
 amount = [inputAmount*2]
@@ -99,13 +114,13 @@ radius2 = [(SETTING:radius)+2/3]
   - `param = EM0.0`: More than or equal to
   - `param = EL-12411`: Less than or equal to
 
-  For `INPUT_MATERIAL` only, the entire text after `M`, `L`, `EM`, or `EL` is a KMathExpr expression, **without square brackets**: `radius = EM(SETTING:radius)*2` or `height = L Sqrt(100)+5`. Equality uses a General Expression instead: `label = log-[2+2]` matches the exact string `log-4`. Expressions have constants and functions, but no ordinary variables or `INMAT`/`OUTMAT` imports. `(SETTING:var)` is supported and reads the player's current value. Both `PARAM_REQUIREMENTS` and its `PARAMS` alias use these rules. See [KhemistryISRU](%5BPartModule%5D-KhemistryISRU#input-material-parameter-conditions) for details.
+  For `INPUT_MATERIAL` only, the entire text after `M`, `L`, `EM`, or `EL` is a CTMathExpr expression, **without square brackets**: `radius = EM(SETTING:radius)*2` or `height = L Sqrt(100)+5`. Equality uses a General Expression instead: `label = log-[2+2]` matches the exact string `log-4`. Expressions have constants and functions, but no ordinary variables or `INMAT`/`OUTMAT` imports. `(SETTING:var)` is supported and reads the player's current value. Both `PARAM_REQUIREMENTS` and its `PARAMS` alias use these rules. See [ChitakTechISRU](%5BPartModule%5D-ChitakTechISRU#input-material-parameter-conditions) for details.
 
 - **Expression ranges**: The range evaluator supports all current one- and two-argument functions: `Sqrt`, `Log`, `Log10`, `Pow`, `Min`, `Max`, and `randf`. It computes conservative bounds without drawing random values. Invalid domains or non-finite bounds fail validation; for example, `Log` requires positive arguments. `Pow` accepts exponent ranges for nonnegative bases; negative bases require a fixed integer exponent, and a base range containing zero cannot have negative exponents. Function/constant names are case-insensitive.
 
-  When extending `KMathExpr.cs`, register a function with its scalar and range behavior together. `Monotone(...)` shares endpoint evaluation for monotone unary functions without internal domain holes; `CornerBounded(...)` shares corner evaluation for binary functions whose extrema occur at corners. Other functions need an explicit range policy, as `Pow` and `randf` do. Arbitrary functions cannot be safely bounded using endpoints or finite sampling alone.
+  When extending `CTMathExpr.cs`, register a function with its scalar and range behavior together. `Monotone(...)` shares endpoint evaluation for monotone unary functions without internal domain holes; `CornerBounded(...)` shares corner evaluation for binary functions whose extrema occur at corners. Other functions need an explicit range policy, as `Pow` and `randf` do. Arbitrary functions cannot be safely bounded using endpoints or finite sampling alone.
 
-- **General Charging Logic**: Charging format and logic that is common across Khemistry part modules. Here is how it is defined in a config:
+- **General Charging Logic**: Charging format and logic that is common across ChitakTech part modules. Here is how it is defined in a config:
 ```cfg
 // The length of CHARGE_CON_NAMES and CHARGE_CON_AMOUNTS must match
 CHARGE_CON_NAMES  // If not included, the part will not have charging.
@@ -122,7 +137,7 @@ chargeDecay = 70  // Percent per second to decrease the charge by if there are n
 
 ### Kerbal Logic (PartModule)
 
-When KhemistryConstructionOverhaul is installed and initialized, the kerbal has
+When ChitakTech's built-in construction system is initialized, the kerbal has
 **Send stored resources to the KSC** and **Send stored materials to the KSC**
 buttons (only for suit cells that exist). The active EVA kerbal must be landed
 or splashed on the home body, just like the vessel senders.
@@ -133,7 +148,7 @@ its shape, size, volume, and parameters. The KSC uses normal merges only, never
 contamination merges. Inventory-held cells are not drained by these buttons;
 move their contents into the suit cell first.
 
-Optional values on the `KhemistryKerbal` MODULE:
+Optional values on the `ChitakTechKerbal` MODULE:
 
 ```cfg
 KSCResourceMaxAmount = 100  // Maximum resource units per send; default 100
@@ -144,15 +159,15 @@ Both limits must be finite and positive. Picking a resource or material sends up
 to that limit and what is currently available; materials are sent in whole units.
 An individual material unit larger than the volume limit cannot be sent. Location,
 availability, and destination acceptance are checked again when the selection is
-confirmed. Without ConstructionOverhaul, these controls remain hidden and
-Khemistry has no hard assembly dependency on it.
+confirmed. The construction system is included in ChitakTech.dll; no separate
+ConstructionOverhaul assembly is required.
 
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
 
 ```cfg
 MODULE
 {
-    name = KhemistryKerbal
+    name = ChitakTechKerbal
     SUIT_CELL  // Configure the resource suit cell
     {
         maxAmount = 5.0  // Maximum total resource amount in resource units, defaults to 0
@@ -189,15 +204,15 @@ MODULE
 ```
 
 ### ISRU (PartModule)
-KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! You can see information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
+ChitakTechISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! You can see information about it here: [ChitakTechISRU](%5BPartModule%5D-ChitakTechISRU)
 
 ### ISRU Recipe (Top Level Node)
-Recipe used and loaded by KhemistryISRU. You can see information about it here: [KhemistryISRU](%5BPartModule%5D-KhemistryISRU)
+Recipe used and loaded by ChitakTechISRU. You can see information about it here: [ChitakTechISRU](%5BPartModule%5D-ChitakTechISRU)
 
 ### AdvancedStorage (PartModule)
 Stores resource names and amounts in an internal dictionary without creating or exposing stock KSP `RESOURCE` tanks or resource bars. It can be configured for one resource, multiple selectable variants like a B9 part switch module, or multiple resources sharing the same capacity. It also supports resource filters, charging, passive consumption, and configurable failure results.
 
-See [AdvancedStorage](%5BPartModule%5D-KhemistryAdvancedStorage) for the full
+See [AdvancedStorage](%5BPartModule%5D-ChitakTechStorage) for the full
 configuration, failure actions, and storage persistance.
 
 ### FluidCell (PartModule)
@@ -206,7 +221,7 @@ Used to create a part that can carry specific resources. Should only be used for
 ```cfg
 MODULE
 {
-    name = KhemistryFluidCell
+    name = ChitakTechFluidCell
     ResourceMaxAmount = 75.0  // Default is 100.0. Maximum amount of resources in volume units the cell can carry.
     TransferDistance = 5.0  // Default is 10.0. Maximum distance in meters from the kerbal the cell can transfer resources to.
     maxInputRate = -1  // Units/second transferred into the cell from nearby parts.
@@ -261,12 +276,12 @@ contrast, are queued and move incrementally.
 
 In flight, an exceeded capacity or non-operational environment caused by a BIOME_CONFIG will **void everything** and show a message explaining the loss. Empty storage does not repeat the message and destructive conditions explode the part. While non-operational all access to the storage is blocked. Editor contents are unaffected. No PLANET_CONFIG means the existing unrestricted behavior as it defaults to an empty one with `name = ALL`.
 
-The public variables `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled` checks current environmental availability. It stores full `KhemistryMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from KhemistryAdvancedStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
+The public variables `EffectiveVolume` reports biome-adjusted capacity and `TransfersEnabled` checks current environmental availability. It stores full `ChitakTechMaterialInstance` objects, including their shape, size, amount, per-unit volume, and parameters. Its capacity and acceptance filters are configured independently from ChitakTechStorage, and it lacks many of AdvancedStorage's charging and passive-consumption features.
 
 ```cfg
 MODULE
 {
-	name = KhemistryMaterialStorage
+	name = ChitakTechMaterialStorage
 	volume = 0.21  // Volume often in meters cubed, taken up by the outVolume outputs from ISRU
 	SUPPORTED_NAMES  // Supported material names for storage, required and can only be one of them
 	{  // Empty will record no material names and error out
@@ -303,13 +318,13 @@ MODULE
 ### DegradingBattery (PartModule)
 A battery that degrades over time and reduces its maximum capacity to 0. Can work with any resource.
 
-**WARNING**: This module will soon be merged into KhemistryAdvancedStorage and KhemistryFluidCell and removed.
+**WARNING**: This module will soon be merged into ChitakTechStorage and ChitakTechFluidCell and removed.
 
 ### Deposit Definition (Top Level Node)
 Defines what is essentially a point with resources, size, and a model.
 
 ```cfg
-KHEMISTRY_RESOURCE_DEPOSIT
+CHITAKTECH_RESOURCE_DEPOSIT
 {
     type = surface               // Can be surface (surface and underground deposit), surfaceOnly (only surface deposit), or underground (only underground deposit). Will fail to load if this is not defined.
     render = true                // Only checked for surface and surfaceOnly, this will render a model at where the deposit is if true. Defaults to false.
@@ -332,7 +347,7 @@ KHEMISTRY_RESOURCE_DEPOSIT
 A material definition containing its name, allowed shapes, and parameters.
 
 ```cfg
-KHEMISTRY_MATERIAL
+CHITAKTECH_MATERIAL
 {
     name = Raw Bloom Iron  // Required unique name of the material, used in displays and identification
     SHAPES  // List of allowed shapes for the material, errors out if not present
@@ -375,11 +390,11 @@ KHEMISTRY_MATERIAL
 ```
 
 ### Parallax Tree Scatter Entry (Top Level Node)
-An entry for Khemistry that defines a ParallaxContinued tree scatter. Used for chopping down trees and other interactions.
+An entry for ChitakTech that defines a ParallaxContinued tree scatter. Used for chopping down trees and other interactions.
 
 ```cfg
 // Good idea to have this NEEDS
-KHEMISTRY_PARALLAX_TREE:NEEDS[ParallaxContinued]
+CHITAKTECH_PARALLAX_TREE:NEEDS[ParallaxContinued]
 {
     body = Kerbin  // Body the tree spawns on
     scatter = OakTree  // Name of the tree
@@ -388,17 +403,17 @@ KHEMISTRY_PARALLAX_TREE:NEEDS[ParallaxContinued]
 }
 ```
 
-## Khemistry Construction Overhaul
+## ChitakTech Construction Overhaul
 
 The KSC list has one persistent toolbar owner across scenes. Its button is removed
 from the launcher that created it when that launcher is destroyed or the save is exited.
 
 Construction checks reload missing cost data on editor-created parts from their
-matching `KhemistryPart` MODULE config. Invalid cost configurations still block
+matching `ChitakTechPart` MODULE config. Invalid cost configurations still block
 construction, but the launch error names the offending part; detailed parsing errors
-appear under `KhemistryPart/OnLoad` in KSP.log.
+appear under `ChitakTechPart/OnLoad` in KSP.log.
 
-KhemistryConstructionOverhaul has a list of materials and resources that are stored in the KSC, accessible with a toolbar button. The materials are stored as `KhemistryMaterialInstance` objects, including shape, size, per-unit volume, amount, and parameters. It has no capacity or material restrictions. Exact stacks use the normal material merge; the contaminated merge is never used at the KSC.
+ChitakTech's built-in construction system has a list of materials and resources that are stored in the KSC, accessible with a toolbar button. The materials are stored as `ChitakTechMaterialInstance` objects, including shape, size, per-unit volume, amount, and parameters. It has no capacity or material restrictions. Exact stacks use the normal material merge; the contaminated merge is never used at the KSC.
 
 Parts can require stored KSC materials with the same matching fields as an ISRU
 `INPUT_MATERIAL` (but without an `id`):
@@ -406,7 +421,7 @@ Parts can require stored KSC materials with the same matching fields as an ISRU
 ```cfg
 MODULE
 {
-  name = KhemistryPart
+  name = ChitakTechPart
   MATERIAL_COST  // Multiple of these nodes can be used, each is a material required to build the part
   {
     name = Wood  // Name of the material
@@ -422,35 +437,35 @@ MODULE
 ```
 Parameter conditions are checked even though they are intentionally omitted from the player-facing shortage message. A failed check reports `Missing [amount] of [name] with shape [shape]!`.
 
-Use the material sender to move materials from any `KhemistryMaterialStorage` on its
+Use the material sender to move materials from any `ChitakTechMaterialStorage` on its
 active vessel into the KSC:
 
 ```cfg
 MODULE
 {
-    name = KhemistryMaterialGeneratorPart
+    name = ChitakTechMaterialGeneratorPart
     MaterialMaxVolume = 5.0  // Maximum amount * per-unit volume sent per activation, in m³
 }
 ```
 
-The vessel must remain landed or splashed on the home body. Only whole material units are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario and restored using the same serialization as `KhemistryMaterialStorage`.
+The vessel must remain landed or splashed on the home body. Only whole material units are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario and restored using the same serialization as `ChitakTechMaterialStorage`.
 
-## Khemistry Live Debug Tool for Codex
+## ChitakTech Live Debug Tool for Codex
 This development tool connects Codex to the KSP test instance at
 `C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
 
-- `Khemistry.DebugBridge.dll` runs inside KSP and accesses KSP, Unity, Khemistry, and
+- `ChitakTech.DebugBridge.dll` runs inside KSP and accesses KSP, Unity, ChitakTech, and
   Parallax on Unity's main thread.
-- `KhemistryDebugMcp.exe` is a local MCP server used by the `khemistry-debug` Codex
+- `ChitakTechDebugMcp.exe` is a local MCP server used by the `chitaktech-debug` Codex
   plugin. It never loads KSP assemblies itself.
 
 The programs communicate through a per-process Windows named pipe. On startup, the
 bridge writes a discovery file containing a random 256-bit session token to
-`%TEMP%\khemistry-debug-session.json`. The pipe accepts only the current session's
+`%TEMP%\chitaktech-debug-session.json`. The pipe accepts only the current session's
 token. The discovery file is removed when the bridge shuts down normally and stale
 files are safely rejected when no matching pipe exists.
 
-The bridge is a separate development DLL under `Khemistry\Debug\Plugins`. That folder
+The bridge is a separate development DLL under `ChitakTech\Debug\Plugins`. That folder
 is ignored by the repository's normal `Debug/` ignore rule, so the bridge is present in
 the symlinked test GameData but is not included in ordinary source commits or release
 packages. Remove that folder to disable all in-game debug access.
@@ -460,12 +475,12 @@ packages. Remove that folder to disable all in-game debug access.
 Run from PowerShell:
 
 ```powershell
-& .\Tools\Install-KhemistryDebugTool.ps1
+& .\Tools\Install-ChitakTechDebugTool.ps1
 ```
 
-The script builds the regular Khemistry DLL, builds and installs the bridge into the
+The script builds the regular ChitakTech DLL, builds and installs the bridge into the
 symlinked mod, builds the MCP server, and updates the already-scaffolded personal plugin
-at `%USERPROFILE%\plugins\khemistry-debug`.
+at `%USERPROFILE%\plugins\chitaktech-debug`.
 
 After changing the MCP tool definitions or plugin files, reinstall the plugin and start
 a new Codex task so the new server definition is loaded. Changes confined to the KSP
@@ -476,10 +491,10 @@ bridge require restarting KSP because Unity does not unload assemblies.
 - Check/launch the configured KSP instance and read its current scene.
 - List loaded parts and stable part flight IDs/module indexes.
 - Inspect stock resources plus AdvancedStorage, fluid cells, material storage, kerbal
-  suit cells, and Khemistry converters.
+  suit cells, and ChitakTech converters.
 - Select a recipe and turn on/start/stop a converter.
 - Run a bounded converter observation that captures state before and after plus recent
-  Khemistry log messages.
+  ChitakTech log messages.
 - Enumerate nearest active Parallax collider instances, including exact scatter name,
   generated scale, position index, quad ID, distance, and collider state.
 - Read recent KSP logs and request screenshots.
@@ -508,10 +523,10 @@ general remote console.
 ### Troubleshooting
 
 - If `status` reports no bridge, confirm
-  `GameData\Khemistry\Debug\Plugins\Khemistry.DebugBridge.dll` exists and restart KSP.
-- If KSP exits while loading, inspect `KSP.log` for `[Khemistry Debug]` or assembly-loader
+  `GameData\ChitakTech\Debug\Plugins\ChitakTech.DebugBridge.dll` exists and restart KSP.
+- If KSP exits while loading, inspect `KSP.log` for `[ChitakTech Debug]` or assembly-loader
   errors and verify that the bridge was built against the same test instance.
-- If Codex does not show the tools, reinstall `khemistry-debug@personal` and start a new
+- If Codex does not show the tools, reinstall `chitaktech-debug@personal` and start a new
   task. MCP tools are discovered when the task starts.
-- A stale `%TEMP%\khemistry-debug-session.json` can be deleted while KSP is closed; the
+- A stale `%TEMP%\chitaktech-debug-session.json` can be deleted while KSP is closed; the
   next launch recreates it.

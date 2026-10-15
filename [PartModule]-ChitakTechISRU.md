@@ -1,15 +1,15 @@
-# KhemistryISRU
+# ChitakTechISRU
 
-KhemistryISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous Khemistry ISRU subtypes like KhemistryEVAAdvancedISRU, KhemistryRecipeISRU, KhemistryAdvancedISRU, and others into a single part module.
+ChitakTechISRU is the ISRU of all ISRUs, this module can do it all. Recipe loading, per-biome behavior, charging, maintenance issues, kerbal workers, EVA-based ISRU, and much more! This module is the result of combining all the previous ChitakTech ISRU subtypes like ChitakTechEVAAdvancedISRU, ChitakTechRecipeISRU, ChitakTechAdvancedISRU, and others into a single part module.
 
-If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a KhemistryISRU module with that same recipeType as a part module on the kerbal. This disables ordinary worker requirements and converts PINPUT_RESOURCE powerfail MAINT to VOID. Configured MAINTENANCE stages and their repair requirements are supported.
+If recipeType is kerbalEVA, the converter runs on a kerbal and uses its suit fluid cell. It is loaded by a ChitakTechISRU module with that same recipeType as a part module on the kerbal. This disables ordinary worker requirements and converts PINPUT_RESOURCE powerfail MAINT to VOID. Configured MAINTENANCE stages and their repair requirements are supported.
 
 If recipeType is partEVA, the converter runs on an inventory part inside the kerbal's inventory. It can use the suit fluid cell and/or the fluid cell on that same part. The same ordinary-worker and powerfail-MAINT restrictions apply; configured MAINTENANCE stages remain supported, with repair controls in the held converter menu.
 
 ```
 MODULE
 {
-	name = KhemistryISRU
+	name = ChitakTechISRU
 
 	ConverterName = Cooler  // Name of the converter. Defaults to Converter or Kerbal if type is kerbalEVA
 	StartActionName = Start Cooler  // Name of the converter start button. Defaults to Start working
@@ -31,10 +31,10 @@ MODULE
 		amount = 0.01
 	}
 
-	// Any KHEMISTRYISRU_RECIPE values/nodes to override/merge/add. Most nodes are added unless they are incompatible (same resource name resource input will override), and all values that can't be defined multiple times are always overridden.
+	// Any CHITAKTECHISRU_RECIPE values/nodes to override/merge/add. Most nodes are added unless they are incompatible (same resource name resource input will override), and all values that can't be defined multiple times are always overridden.
 
 	// Recipes added locally to this part, in addition to any recipes loaded by recipeTypes and RECIPE_NAMES.
-	// These are just KHEMISTRYISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
+	// These are just CHITAKTECHISRU_RECIPE nodes without recipeType, recipeSubtype, and recipeSubsubtype
 	RECIPE
 	{
             ...
@@ -108,7 +108,7 @@ Multiple entries are supported. These are recipe-level nodes, not BIOME_CONFIG
 nodes. Like resource entries, module overrides merge them by name within each
 node type.
 
-`amount` is a **bare KMathExpr expression**, without square-bracket
+`amount` is a **bare CTMathExpr expression**, without square-bracket
 interpolation. It can use `(SETTING:var)`, `(INMAT:id:field)`, and
 `(OUTMAT:id:field)` with the recipe's existing settings and material IDs.
 Cargo entries cannot define `id`, and there is no cargo-variable importer.
@@ -143,7 +143,7 @@ after a successful batch, so they appear in the normal inventory and save with i
 Top-level nodes used and loaded by the ISRU.
 
 ```
-KHEMISTRYISRU_RECIPE
+CHITAKTECHISRU_RECIPE
 {
     name = Cooling Recipe Name  // Required recipe name. Shows up in the recipe selector
 
@@ -306,7 +306,7 @@ KHEMISTRYISRU_RECIPE
 		{
 			source = SLaterite  // Each parameter is parameter = value
 			derivedParam = DERIVE  // Derive the derivedParam parameter at this moment. If this isn't done, it is derived at the end.
-			var = [derivedParam*5]  // Square brackets insert a KMathExpr result into the string
+			var = [derivedParam*5]  // Square brackets insert a CTMathExpr result into the string
 			inputAmount = [(INMAT:mat1:amount)*2]  // Accesses amount from INPUT_MATERIAL id "mat1"
 			outputAmount = [(OUTMAT:mat1:amount)*2]  // Accesses amount from OUTPUT_MATERIAL id "mat1"
 			// All parameters are derived/assigned/calculated from top to down
@@ -366,7 +366,7 @@ KHEMISTRYISRU_RECIPE
     // Seconds to complete one recipe. Required
     // This is a General Expression whose variables are limited to the
     // INMAT, OUTMAT, and SETTING import syntax is supported
-    // Bare KMathExpr is also accepted, e.g. 86400*((INMAT:mat1:radius)/0.45)
+    // Bare CTMathExpr is also accepted, e.g. 86400*((INMAT:mat1:radius)/0.45)
     recipeTime = [100+(INMAT:mat1:amount)*2]
 
     useSuitCell = true  // Only used by the partEVA type, this will let the converter use the suit cell.

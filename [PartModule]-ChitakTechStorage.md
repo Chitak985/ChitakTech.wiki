@@ -1,4 +1,4 @@
-# KhemistryAdvancedStorage
+# ChitakTechStorage
 
 An internal resource container with selectable or shared-capacity storage, resource filters, optional charging, and optional passive inputs. Contents are not stock KSP resource bars. Use STORED_RESOURCE for preloaded contents, not stock RESOURCE nodes for supported resources.
 
@@ -17,7 +17,7 @@ DEGRADATION
 }
 ```
 
-Each value is a bare KMathExpr expression. Entries run in their original config
+Each value is a bare CTMathExpr expression. Entries run in their original config
 order, top to bottom. A later entry sees values assigned above it in that same
 interval. Self-references and references to entries further down use their values
 from the preceding interval. All custom variables start at zero; `currentCapacity`
@@ -104,7 +104,7 @@ and 4 Oxidizer. Used capacity is the sum of each stored amount multiplied by
 its weight. The shared limit remains `maximumResources * volumeMul`, including
 the active biome multiplier. The capacity display shows weighted usage; contents,
 mass, cost, saved amounts, and transfer rates still use actual resource units.
-Khemistry transfers and supported stock-converter transfers obey the same limit.
+ChitakTech transfers and supported stock-converter transfers obey the same limit.
 
 Use exactly one multiplier node with one finite, strictly positive decimal
 `amount` for every supported resource. Fractional weights are allowed. Mismatched
@@ -225,7 +225,7 @@ Only `storageType = multi` (or its alias `type = multi`) accepts individual
 ```cfg
 MODULE
 {
-    name = KhemistryAdvancedStorage
+    name = ChitakTechStorage
     storageType = multi
     maximumResources = 250
 
@@ -261,7 +261,7 @@ resource and must be emptied before switching.
 - On `single` or `multiShared` storage, individual nodes are ignored with an error.
   Those types still require the plural list and use `maximumResources`.
 - The displayed maximum follows the selected resource. All normal transfer paths,
-  including Khemistry modules, fluid-cell selectors, and the stock converter bridge,
+  including ChitakTech modules, fluid-cell selectors, and the stock converter bridge,
   use the same limit. Transfer-rate limits remain unchanged.
 - Loading existing contents above a newly reduced maximum does not delete them.
   Further filling is blocked until there is room; withdrawal remains possible.
@@ -271,7 +271,7 @@ resource and must be emptied before switching.
 ```cfg
 MODULE
 {
-    name = KhemistryAdvancedStorage
+    name = ChitakTechStorage
     storageType = multiShared  // single, multi (one selectable resource), or multiShared
     maximumResources = 1000.0  // Maximum total capacity in resource units
     chargingRequired = true  // Whether the storage uses charging
@@ -320,7 +320,7 @@ It stores contents in a private resource-name/amount dictionary.
 It does not create `PartResource` tanks or stock resource bars. Its existing Contents
 display remains available; mass and cost include the stored resources.
 
-`KhemistryISRU` vessel transfers and AdvancedStorage charging/passive consumption use
+`ChitakTechISRU` vessel transfers and AdvancedStorage charging/passive consumption use
 the internal network, with ordinary KSP tanks as fallback. Suit and fluid-cell nearby
 selectors can directly transfer to/from AdvancedStorage. EVA converters retain their
 existing suit/held-cell routing; this does not grant automatic access to nearby vessels.
@@ -341,11 +341,11 @@ existing suit/held-cell routing; this does not grant automatic access to nearby 
 ### API Usage
 
 For vessel-wide access use
-`KhemistryResourceNetwork.Request(part, name, signedAmount, flowMode)`. It checks
+`ChitakTechResourceNetwork.Request(part, name, signedAmount, flowMode)`. It checks
 same-vessel connectivity, NO_FLOW/crossfeed restrictions, visits internal containers
 in resource-priority order, then lets KSP handle any remainder in ordinary tanks.
 Callers needing an immediate all-or-nothing transaction may supply a
-`List<KhemistryResourceNetwork.Transfer>` and call `Rollback(list)` on failure.
+`List<ChitakTechResourceNetwork.Transfer>` and call `Rollback(list)` on failure.
 Rollback returns each transfer to its exact source and refunds its rate allowance.
 Do not retain rollback lists across frames or roll back a successful transaction.
 

@@ -1,5 +1,5 @@
 # Processing Lines
-Khemistry is a complicated mod and has a lot of complicated processing lines that you must understand and be able to build. While some of these are optional and are just different ways to get the same resource, most are required to progress through the game. Here is every single processing line currently in the mod:
+ChitakTech is a complicated mod and has a lot of complicated processing lines that you must understand and be able to build. While some of these are optional and are just different ways to get the same resource, most are required to progress through the game. Here is every single processing line currently in the mod:
 
 ## Laterite Line
 Laterite is an ore found in the Grasslands on Kerbin and allows you to obtain Bloom Iron, an important construction material in the early game.

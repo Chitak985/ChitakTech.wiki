@@ -1,5 +1,5 @@
 # Machine Properties
-Many machines in Khemistry have various properties that define what they can handle.
+Many machines in ChitakTech have various properties that define what they can handle.
 
 ## Mixer
 - **Mixing (tip) Speed**, `m/s`: The speed of the mixer head as it moves through material. Calculated as `(2*pi*radius*rpm)/60`.
