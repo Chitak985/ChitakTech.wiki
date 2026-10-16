@@ -1,20 +1,5 @@
 # ChitakTech for modders
 
-## Package and API names
-
-The mod installs as `GameData/ChitakTech`, with `ChitakTech.dll` containing both
-the part modules and construction system. Configuration references must use the
-current `ChitakTech...` module classes (`ChitakTechStorage` for resource storage),
-`CHITAKTECH...` definition nodes, and `ChitakTech/...` asset URLs. The math helper
-is `CTMathExpr`, and shared helpers are in `CTShared`. There is no old-name alias
-or automatic save migration.
-
-The optional debugger now uses `ChitakTech.DebugBridge.dll`, the
-`ChitakTechDebugMcp` executable, `CHITAKTECH_KSP_ROOT`, and the `chitaktech-debug`
-plugin identity. An existing external debugger plugin registration must be updated
-to the renamed executable; renaming this repository does not update installed
-desktop plugin registrations.
-
 Note: While I often edit this and other pages myself, Codex often adds information here and in some other pages so I'm sorry for the AI-written text
 
 ## ModuleManager Patches
@@ -38,59 +23,6 @@ Most ChitakTech resources have a `density` of 0.001 to make each unit be equal t
 
 ## ChitakTech Engineering Interface
 The Engineering Interface (KEI) loads all stock ISRU and resources automatically. (support for other kinds of ISRU modules will be added soon) If you want to add a description to a resource, add a chitaktechDescription value to the resource.
-
-## Discord Rich Presence
-
-Rich Presence is embedded in ChitakTech.dll and starts when KSP reaches the main menu.
-It persists across scene/save changes and always sends the same activity:
-
-- Application ID: `1552454077361692794`
-- `details`: `Engineering the way to space!`
-- `state`: `Playing`
-
-It sends no images/assets, party information, join/spectate secrets, buttons,
-timestamps, or gameplay/save information. No bot token, client secret, separate mod,
-or native Discord SDK library is required.
-
-The Discord desktop client must be running and signed in, with activity sharing
-enabled in Discord. Browser-only Discord cannot supply this local connection.
-The displayed application name comes from the Discord application's name in the
-Developer Portal. ChitakTech cannot override Discord privacy settings.
-
-The client uses local Discord IPC (Windows named pipes or Linux/macOS Unix sockets),
-not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted
-Discord is retried every 15 seconds without blocking gameplay. The fixed activity
-is sent once after each successful handshake; scene and gameplay events never
-update its text. Shutdown attempts to clear the activity, then closes the connection.
-Cancellation is dispatched to a background thread so blocking IPC cancellation
-callbacks cannot hold up the game thread. Reconnects and status reporting stop
-when shutdown begins; clearing the activity is best-effort.
-On Windows, the connection uses nonblocking local pipe operations, with short
-managed waits when idle or when the peer's buffer is full. It does not leave a
-blocking Mono pipe read pending while KSP shuts down. The quit handler logs
-`Discord shutdown requested; game thread released.` after requesting cleanup.
-
-Check `ChitakTech (DiscordPresence)` in KSP.log for connection status or rejection
-codes. Connection failures do not disable the mod. The application ID's validity,
-account visibility, and actual profile rendering still require a live KSP/Discord test;
-Linux/macOS and sandboxed desktop-client packaging also need platform testing.
-
-The isolated test harness in `Tests/DiscordPresence` uses a randomly named local
-pipe, never the user's Discord pipe. It tests framing, static payloads, ping/pong,
-acknowledgements, reconnects, timeouts, and cleanup, including the Windows transport
-used in-game. It also checks idle server shutdown, interrupted requests, and full
-pipe buffers. Its JSON adapter is a test double for Unity's bundled JSON parser;
-these automated tests do not replace an actual KSP/Mono exit test.
-
-The optional development debugging bridge also uses this nonblocking Windows
-transport. It stops on both application quit and component destruction, including
-when no debugger has connected or a debugger leaves a request incomplete. Its
-quit marker is `[ChitakTech Debug] Bridge shutdown requested; game thread released.`
-Both updated DLLs (`ChitakTech.dll` and, when installed,
-`Debug/Plugins/ChitakTech.DebugBridge.dll`) are needed to cover both connections.
-
-References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
-and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
 
 ## ChitakTech Config Nodes
 This includes every config used by ChitakTech with every supported value. Some important things to know:
@@ -137,6 +69,8 @@ chargeDecay = 70  // Percent per second to decrease the charge by if there are n
 
 ### Kerbal Logic (PartModule)
 
+Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
+
 When ChitakTech's built-in construction system is initialized, the kerbal has
 **Send stored resources to the KSC** and **Send stored materials to the KSC**
 buttons (only for suit cells that exist). The active EVA kerbal must be landed
@@ -148,26 +82,20 @@ its shape, size, volume, and parameters. The KSC uses normal merges only, never
 contamination merges. Inventory-held cells are not drained by these buttons;
 move their contents into the suit cell first.
 
-Optional values on the `ChitakTechKerbal` MODULE:
-
-```cfg
-KSCResourceMaxAmount = 100  // Maximum resource units per send; default 100
-KSCMaterialMaxVolume = 1   // Maximum amount*volume per material send, in m³; default 1
-```
-
-Both limits must be finite and positive. Picking a resource or material sends up
+Both KSC transfer limits must be finite and positive. Picking a resource or material sends up
 to that limit and what is currently available; materials are sent in whole units.
 An individual material unit larger than the volume limit cannot be sent. Location,
 availability, and destination acceptance are checked again when the selection is
-confirmed. The construction system is included in ChitakTech.dll; no separate
-ConstructionOverhaul assembly is required.
-
-Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
+confirmed.
 
 ```cfg
 MODULE
 {
     name = ChitakTechKerbal
+
+    KSCResourceMaxAmount = 100  // Maximum resource units per send. Defaults to 100
+    KSCMaterialMaxVolume = 1   // Maximum amount*volume per material send, in m3. Defaults to 1
+
     SUIT_CELL  // Configure the resource suit cell
     {
         maxAmount = 5.0  // Maximum total resource amount in resource units, defaults to 0
@@ -449,6 +377,62 @@ MODULE
 ```
 
 The vessel must remain landed or splashed on the home body. Only whole material units are sent, so nothing is transferred if one unit is larger than `MaterialMaxVolume`. KSC materials are saved as `STORED_MATERIAL` records in the construction scenario and restored using the same serialization as `ChitakTechMaterialStorage`.
+
+## Package and API names
+The main assembly is `ChitakTech/ChitakTech.dll`, the main project is `ChitakTechDLLs/ChitakTech/ChitakTech.csproj`, and the solution is `ChitakTechDLLs/ChitakTechDLLs.slnx`. The optional development bridge is built from `ChitakTechDLLs/ChitakTechDebugBridge`; its companion tool and rebuild script are under `Tools/ChitakTechDebugMcp` and `Tools/Install-ChitakTechDebugTool.ps1`.
+
+## Discord Rich Presence
+
+Rich Presence is embedded in ChitakTech.dll and starts when KSP reaches the main menu.
+It persists across scene/save changes and always sends the same activity:
+
+- Application ID: `1552454077361692794`
+- `details`: `Engineering the way to space!`
+- `state`: `Playing`
+
+It sends no images/assets, party information, join/spectate secrets, buttons,
+timestamps, or gameplay/save information. No bot token, client secret, separate mod,
+or native Discord SDK library is required.
+
+The Discord desktop client must be running and signed in, with activity sharing
+enabled in Discord. Browser-only Discord cannot supply this local connection.
+The displayed application name comes from the Discord application's name in the
+Developer Portal. ChitakTech cannot override Discord privacy settings.
+
+The client uses local Discord IPC (Windows named pipes or Linux/macOS Unix sockets),
+not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted
+Discord is retried every 15 seconds without blocking gameplay. The fixed activity
+is sent once after each successful handshake; scene and gameplay events never
+update its text. Shutdown attempts to clear the activity, then closes the connection.
+Cancellation is dispatched to a background thread so blocking IPC cancellation
+callbacks cannot hold up the game thread. Reconnects and status reporting stop
+when shutdown begins; clearing the activity is best-effort.
+On Windows, the connection uses nonblocking local pipe operations, with short
+managed waits when idle or when the peer's buffer is full. It does not leave a
+blocking Mono pipe read pending while KSP shuts down. The quit handler logs
+`Discord shutdown requested; game thread released.` after requesting cleanup.
+
+Check `ChitakTech (DiscordPresence)` in KSP.log for connection status or rejection
+codes. Connection failures do not disable the mod. The application ID's validity,
+account visibility, and actual profile rendering still require a live KSP/Discord test;
+Linux/macOS and sandboxed desktop-client packaging also need platform testing.
+
+The isolated test harness in `Tests/DiscordPresence` uses a randomly named local
+pipe, never the user's Discord pipe. It tests framing, static payloads, ping/pong,
+acknowledgements, reconnects, timeouts, and cleanup, including the Windows transport
+used in-game. It also checks idle server shutdown, interrupted requests, and full
+pipe buffers. Its JSON adapter is a test double for Unity's bundled JSON parser;
+these automated tests do not replace an actual KSP/Mono exit test.
+
+The optional development debugging bridge also uses this nonblocking Windows
+transport. It stops on both application quit and component destruction, including
+when no debugger has connected or a debugger leaves a request incomplete. Its
+quit marker is `[ChitakTech Debug] Bridge shutdown requested; game thread released.`
+Both updated DLLs (`ChitakTech.dll` and, when installed,
+`Debug/Plugins/ChitakTech.DebugBridge.dll`) are needed to cover both connections.
+
+References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
+and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
 
 ## ChitakTech Live Debug Tool for Codex
 This development tool connects Codex to the KSP test instance at
