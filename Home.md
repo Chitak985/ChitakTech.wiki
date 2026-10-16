@@ -1,5 +1,5 @@
 # Welcome to the ChitakTech wiki!
-<img width="512" height="256" alt="ChitakTech logo" src="https://raw.githubusercontent.com/Chitak985/khemistry/refs/heads/main/ChitakTech/Flags/Logo.png"/>
+<img alt="ChitakTech logo" src="https://raw.githubusercontent.com/Chitak985/khemistry/refs/heads/main/ChitakTech/Flags/Logo.png"/>
 
 ChitakTech is a mod that adds extensive chemistry to KSP by adding every single chemical and other complicated resources, making the game more realistic.
 
