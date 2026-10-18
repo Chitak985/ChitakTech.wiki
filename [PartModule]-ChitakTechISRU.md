@@ -85,6 +85,15 @@ are saved by option text as well as index, so reordering OPTIONS preserves the
 selection. A removed option falls back to the first. Changing a choice does not
 mutate the shared recipe template or multiply its recipe scale again.
 
+Dropdown settings may optionally include one `OPTIONS_DISPLAY` node containing
+only repeated `name` values. Its entry count must exactly match `OPTIONS`; each
+display name corresponds to the option at the same position. Both the selected
+label and the expanded dropdown show these names. Without this node, the raw
+option values are displayed. Labels do not change `(SETTING:var)` substitutions
+or saved option identities. Empty labels, mismatched counts, other entry keys,
+nested nodes, duplicate display nodes, or setting references in labels invalidate
+the recipe. `OPTIONS_DISPLAY` cannot be used on a numeric setting.
+
 ### Cargo-part inputs and outputs
 
 Recipes can consume and manufacture whole stock cargo inventory items:
@@ -183,6 +192,11 @@ CHITAKTECHISRU_RECIPE
         {
             option = Water
             option = KerbinSand
+        }
+        OPTIONS_DISPLAY  // optional display-only labels, in exactly the same order
+        {
+            name = Fresh water
+            name = Kerbin sand
         }
     }
 
