@@ -3,7 +3,7 @@
 Note: While I often edit this and other pages myself, Codex often adds information here and in some other pages so I'm sorry for the AI-written text
 
 ## ModuleManager Patches
-The mod patches many things using the `:FINAL` patch order in ModuleManager. This means that ChitakTech patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after K or just use Z to make sure it is ahead of it in patch ordering.
+The mod patches many things using the `:FINAL` patch order in ModuleManager. This means that ChitakTech patches are nearly impossible to change as they overwrite everything they come across. If you still want to modify them in any way, use the FINAL patch order and a mod name that starts with a letter after C or just use Z to make sure it is ahead of it in patch ordering.
 
 ## Mod Support
 For mods whose author did not reach out for me to add support for their mod yet I see it as something that should have it, I add all of the patches and resources in my mod. For those who did, however, or asked me to, this is ideally what I'd want to do:
@@ -71,22 +71,11 @@ chargeDecay = 70  // Percent per second to decrease the charge by if there are n
 
 Adds Kerbal-side functionality like fluid cells and EVA ISRU. Added by a patch so you shouldn't really need to add/modify this.
 
-When ChitakTech's built-in construction system is initialized, the kerbal has
-**Send stored resources to the KSC** and **Send stored materials to the KSC**
-buttons (only for suit cells that exist). The active EVA kerbal must be landed
-or splashed on the home body, just like the vessel senders.
+The kerbal has buttons (KSPEvents) **Send stored resources to the KSC** and **Send stored materials to the KSC** for suit cells on the kerbal. ChitakTech's config files only add one resource cell and one material cell. The active EVA kerbal must be landed or splashed on the home body to send things, just like the vessel senders.
 
-Resource sending reads the suit cell's dictionary, never stock PartResources.
-Material sending selects a particular stack in the material suit cell and keeps
-its shape, size, volume, and parameters. The KSC uses normal merges only, never
-contamination merges. Inventory-held cells are not drained by these buttons;
-move their contents into the suit cell first.
+Resource sending reads the suit cell's dictionary, never stock PartResources. Material sending selects a particular stack in the material suit cell and keeps its shape, size, volume, and parameters. The KSC uses normal merges only, never contamination merges. Inventory-held cells are not drained by these buttons; move their contents into the suit cell first.
 
-Both KSC transfer limits must be finite and positive. Picking a resource or material sends up
-to that limit and what is currently available; materials are sent in whole units.
-An individual material unit larger than the volume limit cannot be sent. Location,
-availability, and destination acceptance are checked again when the selection is
-confirmed.
+Both KSC transfer limits must be finite and positive. Picking a resource or material sends up to that limit and what is currently available; materials are sent in whole units. An individual material unit larger than the volume limit cannot be sent. Location, availability, and destination acceptance are checked again when the selection is confirmed.
 
 ```cfg
 MODULE
@@ -171,32 +160,11 @@ MODULE
 }
 ```
 
-Fluid-cell rates accept decimals. All four default to `-1`; any negative value
-means unlimited, and zero blocks that direction. Each cell has four independent
-budgets, each shared across **all** resources and callers, not a separate allowance
-for each resource. Budgets use simulation seconds and reset each physics tick;
-unused allowance does not accumulate. NaN/infinite config rates log an error and
-are treated as zero.
+Fluid-cell rates accept decimals. All four default to `-1`; any negative value means unlimited, and zero blocks that direction. Each cell has four independent budgets, each shared across **all** resources and callers, not a separate allowance for each resource. Budgets use simulation seconds and reset each physics tick; unused allowance does not accumulate. NaN/infinite config rates log an error and are treated as zero.
 
-Nearby-part transfers continue automatically until the requested amount is moved.
-They stop if the cell is removed, the target disappears, the kerbal leaves transfer
-range, or the cell becomes empty/full/incompatible. Temporarily unavailable targets
-(for example a rate-limited tank) pause the transfer. Use **Cancel Cell Transfers**
-to cancel all queued transfers on that kerbal. Starting another transfer in the
-same direction for the same cell replaces the previous one. Pending transfers
-are not saved across scene/save reloads; already transferred resources are saved.
-Unlimited transfers still finish immediately when both endpoints accept the full amount.
+Nearby-part transfers continue automatically until the requested amount is moved. They stop if the cell is removed, the target disappears, the kerbal leaves transfer range, or the cell becomes empty/full/incompatible. Temporarily unavailable targets (for example a rate-limited tank) pause the transfer. Use **Cancel Cell Transfers** to cancel all queued transfers on that kerbal. Starting another transfer in the same direction for the same cell replaces the previous one. Pending transfers are not saved across scene/save reloads; already transferred resources are saved. Unlimited transfers still finish immediately when both endpoints accept the full amount.
 
-Internal limits apply to this module's held cell, not the separate kerbal suit cell.
-A partEVA processor with `useSuitCell = true` can still use the suit cell for any
-unfulfilled remainder. Transaction rollbacks restore both contents and the original
-throughput allowance without using the opposite direction's allowance.
-Rates limit access, not storage capacity: contents are never discarded to enforce them.
-ISRU batch inputs/outputs remain atomic: a batch request larger than the available
-internal allowance for a physics tick cannot commit (unless suit-cell fallback can
-supply/accept the remainder). These limits do not turn recipe batches into streamed
-inputs/outputs; choose internal rates accordingly. External player transfers, by
-contrast, are queued and move incrementally.
+Internal limits apply to this module's held cell, not the separate kerbal suit cell. A partEVA processor with `useSuitCell = true` can still use the suit cell for any unfulfilled remainder. Transaction rollbacks restore both contents and the original throughput allowance without using the opposite direction's allowance. Rates limit access, not storage capacity: contents are never discarded to enforce them. ISRU batch inputs/outputs remain atomic: a batch request larger than the available internal allowance for a physics tick cannot commit (unless suit-cell fallback can supply/accept the remainder). These limits do not turn recipe batches into streamed inputs/outputs; choose internal rates accordingly. External player transfers, by contrast, are queued and move incrementally.
 
 ### MaterialStorage (PartModule)
 
@@ -333,18 +301,13 @@ CHITAKTECH_PARALLAX_TREE:NEEDS[ParallaxContinued]
 
 ## ChitakTech Construction Overhaul
 
-The KSC list has one persistent toolbar owner across scenes. Its button is removed
-from the launcher that created it when that launcher is destroyed or the save is exited.
+The KSC list has one persistent toolbar owner across scenes. Its button is removed from the launcher that created it when that launcher is destroyed or the save is exited.
 
-Construction checks reload missing cost data on editor-created parts from their
-matching `ChitakTechPart` MODULE config. Invalid cost configurations still block
-construction, but the launch error names the offending part; detailed parsing errors
-appear under `ChitakTechPart/OnLoad` in KSP.log.
+Construction checks reload missing cost data on editor-created parts from their matching `ChitakTechPart` MODULE config. Invalid cost configurations still block construction, but the launch error names the offending part; detailed parsing errors appear under `ChitakTechPart/OnLoad` in KSP.log.
 
 ChitakTech's built-in construction system has a list of materials and resources that are stored in the KSC, accessible with a toolbar button. The materials are stored as `ChitakTechMaterialInstance` objects, including shape, size, per-unit volume, amount, and parameters. It has no capacity or material restrictions. Exact stacks use the normal material merge; the contaminated merge is never used at the KSC.
 
-Parts can require stored KSC materials with the same matching fields as an ISRU
-`INPUT_MATERIAL` (but without an `id`):
+Parts can require stored KSC materials with the same matching fields as an ISRU `INPUT_MATERIAL` (but without an `id`):
 
 ```cfg
 MODULE
@@ -363,10 +326,9 @@ MODULE
   }
 }
 ```
-Parameter conditions are checked even though they are intentionally omitted from the player-facing shortage message. A failed check reports `Missing [amount] of [name] with shape [shape]!`.
+Parameter conditions are checked even though they are intentionally omitted from the player-facing shortage message, however a failed check will be logged.
 
-Use the material sender to move materials from any `ChitakTechMaterialStorage` on its
-active vessel into the KSC:
+Use the material sender to move materials from any `ChitakTechMaterialStorage` on its active vessel into the KSC:
 
 ```cfg
 MODULE
@@ -383,60 +345,20 @@ The main assembly is `ChitakTech/ChitakTech.dll`, the main project is `ChitakTec
 
 ## Discord Rich Presence
 
-Rich Presence is embedded in ChitakTech.dll and starts when KSP reaches the main menu.
-It persists across scene/save changes and always sends the same activity:
+Rich Presence is embedded in ChitakTech.dll and starts when KSP reaches the main menu. Its application ID is 1552454077361692794
 
-- Application ID: `1552454077361692794`
-- `details`: `Engineering the way to space!`
-- `state`: `Playing`
+The client uses local Discord IPC (Windows named pipes or Linux/macOS Unix sockets), not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted Discord is retried every 15 seconds without blocking gameplay. The fixed activity is sent once after each successful handshake; scene and gameplay events never update its text. Shutdown attempts to clear the activity, then closes the connection. Cancellation is dispatched to a background thread so blocking IPC cancellation callbacks cannot hold up the game thread. Reconnects and status reporting stop when shutdown begins; clearing the activity is best-effort. On Windows, the connection uses nonblocking local pipe operations, with short managed waits when idle or when the peer's buffer is full. It does not leave a blocking Mono pipe read pending while KSP shuts down. The quit handler logs `Discord shutdown requested; game thread released.` after requesting cleanup.
 
-It sends no images/assets, party information, join/spectate secrets, buttons,
-timestamps, or gameplay/save information. No bot token, client secret, separate mod,
-or native Discord SDK library is required.
+Check `ChitakTech (DiscordPresence)` in KSP.log for connection status or rejection codes. Connection failures do not disable the mod and keep trying.
 
-The Discord desktop client must be running and signed in, with activity sharing
-enabled in Discord. Browser-only Discord cannot supply this local connection.
-The displayed application name comes from the Discord application's name in the
-Developer Portal. ChitakTech cannot override Discord privacy settings.
+The isolated test harness in `Tests/DiscordPresence` uses a randomly named local pipe, never the user's Discord pipe. It tests framing, static payloads, ping/pong, acknowledgements, reconnects, timeouts, and cleanup, including the Windows transport used in-game. It also checks idle server shutdown, interrupted requests, and full pipe buffers. Its JSON adapter is a test double for Unity's bundled JSON parser; these automated tests do not replace an actual KSP/Mono exit test.
 
-The client uses local Discord IPC (Windows named pipes or Linux/macOS Unix sockets),
-not a remote HTTP endpoint. IPC work runs off the game thread. Missing/restarted
-Discord is retried every 15 seconds without blocking gameplay. The fixed activity
-is sent once after each successful handshake; scene and gameplay events never
-update its text. Shutdown attempts to clear the activity, then closes the connection.
-Cancellation is dispatched to a background thread so blocking IPC cancellation
-callbacks cannot hold up the game thread. Reconnects and status reporting stop
-when shutdown begins; clearing the activity is best-effort.
-On Windows, the connection uses nonblocking local pipe operations, with short
-managed waits when idle or when the peer's buffer is full. It does not leave a
-blocking Mono pipe read pending while KSP shuts down. The quit handler logs
-`Discord shutdown requested; game thread released.` after requesting cleanup.
+The optional development debugging bridge also uses this nonblocking Windows transport. It stops on both application quit and component destruction, including when no debugger has connected or a debugger leaves a request incomplete. Its quit marker is `[ChitakTech Debug] Bridge shutdown requested; game thread released.` Both `ChitakTech.dll` and Debug/Plugins/ChitakTech.DebugBridge.dll` are needed to cover both connections.
 
-Check `ChitakTech (DiscordPresence)` in KSP.log for connection status or rejection
-codes. Connection failures do not disable the mod. The application ID's validity,
-account visibility, and actual profile rendering still require a live KSP/Discord test;
-Linux/macOS and sandboxed desktop-client packaging also need platform testing.
-
-The isolated test harness in `Tests/DiscordPresence` uses a randomly named local
-pipe, never the user's Discord pipe. It tests framing, static payloads, ping/pong,
-acknowledgements, reconnects, timeouts, and cleanup, including the Windows transport
-used in-game. It also checks idle server shutdown, interrupted requests, and full
-pipe buffers. Its JSON adapter is a test double for Unity's bundled JSON parser;
-these automated tests do not replace an actual KSP/Mono exit test.
-
-The optional development debugging bridge also uses this nonblocking Windows
-transport. It stops on both application quit and component destruction, including
-when no debugger has connected or a debugger leaves a request incomplete. Its
-quit marker is `[ChitakTech Debug] Bridge shutdown requested; game thread released.`
-Both updated DLLs (`ChitakTech.dll` and, when installed,
-`Debug/Plugins/ChitakTech.DebugBridge.dll`) are needed to cover both connections.
-
-References: [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc)
-and [Discord activity-sharing controls](https://support.discord.com/hc/en-us/articles/7931156448919-Activity-Sharing-on-Discord-FAQ).
+Also see the [Discord RPC protocol](https://docs.discord.com/developers/topics/rpc) for more information directly from Discord.
 
 ## ChitakTech Live Debug Tool for Codex
-This development tool connects Codex to the KSP test instance at
-`C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
+This development tool connects Codex to the KSP test instance at `C:\Users\name\Desktop\v1 test`. It consists of two deliberately separate programs:
 
 - `ChitakTech.DebugBridge.dll` runs inside KSP and accesses KSP, Unity, ChitakTech, and
   Parallax on Unity's main thread.
