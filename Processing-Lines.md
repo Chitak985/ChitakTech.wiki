@@ -2,7 +2,20 @@
 ChitakTech is a complicated mod and has a lot of complicated processing lines that you must understand and be able to build. While some of these are optional and are just different ways to get the same resource, most are required to progress through the game. Here is every single processing line currently in the mod:
 
 ## Laterite Line
-Laterite is an ore found in the Grasslands on Kerbin and allows you to obtain Bloom Iron, an important construction material in the early game.
+Laterite is an ore found in the Grasslands on Kerbin and allows you to obtain Bloom Iron, an important construction material in the early game. It is available after obtaining a blommery and metallurgical charcoal. Here's the processing line:
+```
+Kerbal mining deposit with bare hands -> [SurfaceLateriteOre]
+[SurfaceLateriteOre] -> Metallurigical Roaster -> [RoastedLateriteOre]
+[RoastedLateriteOre] -> Crushing -> [CrushedRLateriteOre]
+[CrushedRLateriteOre] -> Washing -> [PurifiedCRLateriteOre] + [PurifiedCRLateriteOreWaste]
+[PurifiedCRLateriteOre] -> Gravity Separation -> [HeavyPCRLateriteOre] + [LightPCRLateriteOre]
+[HeavyPCRLateriteOre] + [Flux Limestone] + [Metallurgical Charcoal] -> Bloomery -> [Bloom Iron (Material)] + [BloomIronLateriteSlag]
+```
+- Mining can be done with absolutely nothing as long as you find the deposit and walk a kerbal there.
+- A kerbal can create a 2.5 m Roasting Pile from nothing, you just need to get Metallurgical Charcoal for it.
+- The most primitive way to crush something is with a Stone Mortar and Pestle.
+- You can cut a pine log with an axe and turn it into a wooden basin to wash ore, which can also collect water for the washing process.
+- Kerbals can create 0.625 m storage piles from nothing and you can use those to store any of the ingredients or products of this line.
 
 ## Glacial Sulfide Line
 This processing line is unlocked after obtaining means of magnetic separation and lets you get nickel as part of an Iron-Nickel-Copper alloy to use in Crude ULV Circuits. You can get Glacial Sulfide Ore from glaical sulfide deposits in Kerbin's Tundra and mine them using your Kerbal. Here's the processing line:
