@@ -380,3 +380,9 @@ broker adapter against small KSP/Unity doubles. It checks conservation, shared
 capacity, transfer rates, save/load and legacy migration, stale selectors, exact
 rollback, stock input/output routing, shared output reservations, broker binding, passive conditions, failures, repairs, and persisted passive timers.
 It does not substitute for a KSP flight test or simulate the complete stock converter.
+
+## Storage-to-storage transfers
+
+In flight, **Transfer to another storage** lists compatible ChitakTechStorage destinations on the same vessel, with a button for each destination/resource combination. Select one and enter a positive resource amount (decimals allowed). The destination must already be configured to accept that resource; the transfer does not switch its selected resource automatically.
+
+A start message is shown. Transfers run over physics updates, sharing the source output and destination input rate budgets with other transfers. Closing the window leaves the transfer running; **Cancel transfer** stops it. It stops when the requested amount is reached, the source empties, the destination fills, or either storage becomes unavailable or leaves the vessel. A finish message reports the actual amount moved. Transfers are not saved across vessel unloading or scene changes.

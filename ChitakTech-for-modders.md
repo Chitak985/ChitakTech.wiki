@@ -168,6 +168,10 @@ Internal limits apply to this module's held cell, not the separate kerbal suit c
 
 ### MaterialStorage (PartModule)
 
+`maxAmount` optionally limits the sum of material units in the storage, not the number of distinct stacks. It is an integer and defaults to `-1`; every negative value means unlimited. Both this cap and the volume cap must allow an addition. `0` blocks all additions. Existing saved contents that cannot be restored are preserved by the normal saved-material handling rather than deleted.
+
+**Transfer to another storage** opens a list of compatible MaterialStorage destinations on the same vessel, with the material name, shape, and size on each button. Select a destination/material and enter a positive whole-unit amount. OK immediately moves as much of that stack as fits within both destination caps and its material restrictions, up to the requested amount. Cancel changes nothing. A screen message reports the start and amount moved.
+
 **Material Storage Contents** opens the live material table, just like **Material Suit Cell Contents** on a kerbal. Each row ends with **Drop**, which opens an integer amount textbox with **OK** and **Cancel** at the bottom. OK permanently deletes that many units from that exact stack (not a spawned world object); deleting the full amount removes the row. Cancel changes nothing. Invalid amounts and amounts exceeding the currently available stack are rejected, including when a recipe changes contents while the selector is open. Partial deletion refreshes derived parameters.
 
 In flight, an exceeded capacity or non-operational environment caused by a BIOME_CONFIG will **void everything** and show a message explaining the loss. Empty storage does not repeat the message and destructive conditions explode the part. While non-operational all access to the storage is blocked. Editor contents are unaffected. No PLANET_CONFIG means the existing unrestricted behavior as it defaults to an empty one with `name = ALL`.
