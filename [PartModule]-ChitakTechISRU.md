@@ -271,7 +271,11 @@ CHITAKTECHISRU_RECIPE
             order = 1  // Unique order of the stage, stages with the highest order happen first, lowest order happens last.
             status = Normal  // Name of the stage displayed to the player. Required and must be non-empty
             time = 500  // Seconds from the last maintenance stage for this to happen. Required and must be finite and positive. If the stage is the first in order, the timer begins immediately if the conditions allow it to
-            timeIsRuntime = true  // Defaults to false, this means that the time only ticks down when the ISRU is running, not always
+            tickRuntime = true  // Actual time spent advancing recipe progress
+            tickOff = false  // Time while the converter is off
+            tickCharging = false  // Time while the converter is in Charging state
+            tickReady = false  // Time while on, ready to operate, and idle
+            tickWorking = false  // Time while started, including waiting for inputs/output space
             ignoreOrder = true  // Defaults to false, this ignores order and lets the maintenance time happen in parallel. If it hits and is then fixed, the maintenance stage before it in order is activated. Fixing another stage does not reset ignoreOrder=true stage timers
             chance = 0.9  // Defaults to 1 and must be between 0 and 1 (inclusive), the decimal percentage chance of the issue actually occurring when the time comes. This resets the timer back to 0 if it fails
 
@@ -355,6 +359,14 @@ dotnet run --project Tests/Maintenance/Maintenance.Tests.csproj -c Release --no-
 
 It covers ordering, parallel timers, chance, runtime/wall clocks, multiplier composition, repair conditions and consumption, config validation, and saved state. The actual in-game menus and KSP resource routing still require a flight test.
 # Maintenance return stages and results
+
+### Stage clocks
+
+Every stage has five boolean flags, all defaulting to `false`: `tickRuntime`, `tickOff`, `tickCharging`, `tickReady`, and `tickWorking`. `tickRuntime` counts only actual recipe-progress time. The other flags count elapsed time in their selected status: Off, Charging, Ready (on, able to operate, and idle), or Working (started, including blocked work). A converter explicitly turned off counts as Off rather than Working even if its start intent remains set. Charging and Working may overlap.
+
+Flags combine with OR: a stage advances at most once per elapsed second, never faster because multiple flags match. Status is sampled at the beginning of the simulation step, before charging or batch completion changes it. As with the existing catch-up model, elapsed unloaded time uses the status available on resumption; actual recipe runtime is never invented for unloaded time.
+
+If all flags are false, an error naming the recipe, maintenance type, and stage is logged. The stage remains defined but its clock never advances; the recipe and ISRU remain valid. It can still be reached through repair's returnOrder or loaded state. An unticking sequential stage can block progression to later sequential stages; ignoreOrder stages retain their normal eligibility rules. Existing timers/history remain saved. The former runtime-only key was renamed to `tickRuntime`; there is no compatibility alias.
 
 Inside a `MAINTENANCE`'s `STAGE`, optional `returnOrder` chooses the stage order to activate when repaired. It must name a stage in that same MAINTENANCE. Without it, repair returns to the preceding stage in descending order, or the optimal state when repairing the first stage. Returning to a stage records it in maintenance history. Repair does not replay that stage's one-shot results, but its continuous restrictions apply immediately.
 
