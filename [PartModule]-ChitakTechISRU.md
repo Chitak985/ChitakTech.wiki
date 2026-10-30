@@ -354,3 +354,51 @@ dotnet run --project Tests/Maintenance/Maintenance.Tests.csproj -c Release --no-
 ```
 
 It covers ordering, parallel timers, chance, runtime/wall clocks, multiplier composition, repair conditions and consumption, config validation, and saved state. The actual in-game menus and KSP resource routing still require a flight test.
+# Maintenance return stages and results
+
+Inside a `MAINTENANCE`'s `STAGE`, optional `returnOrder` chooses the stage order to activate when repaired. It must name a stage in that same MAINTENANCE. Without it, repair returns to the preceding stage in descending order, or the optimal state when repairing the first stage. Returning to a stage records it in maintenance history. Repair does not replay that stage's one-shot results, but its continuous restrictions apply immediately.
+
+Each STAGE can contain multiple `RESULT` nodes, evaluated in config order when the stage occurs. Unknown types or missing/invalid required numbers invalidate the recipe. A destructive result ends processing because its converter is gone. All intermediate stage occurrences are recorded at high time warp, rather than only applying the last stage's results. Loading an already active stage does not replay its one-shot effects.
+
+| `type` | Behavior / required values |
+| --- | --- |
+| `powerfailVOID` | Existing VOID powerfail: loses tracked batch consumption and stops/reset progress. |
+| `powerfailSTOP` | Existing STOP powerfail: refunds tracked passive consumption and stops/reset progress. |
+| `powerfailPAUSE` | Keeps batch progress and inputs, pauses processing until Start is pressed again. |
+| `preventRunning` | Blocks starting while active; VOID powerfails a running converter. |
+| `preventCharging` | Blocks charging while active, including charging already in progress. |
+| `uncharge` | VOID powerfail and immediate charge reset to 0%. |
+| `unchargeConstant` | Same on occurrence; while active forces charge to 0%, blocks charging/running and VOID powerfails if running. |
+| `explode` | Requires `radius` (meters, nonnegative) and `temperature` (Celsius, at least -273.15). Uses the existing EXPLODE part destruction and distance-falling heat logic. |
+| `massiveVesselExplode` | Requires positive finite `range` (meters) and `lifetime` (game-time seconds). Immediately deletes vessels whose center positions lie within range, including unloaded vessels and the source vessel. No heat falloff or part-by-part damage. |
+
+```cfg
+MAINTENANCE
+{
+    name = Containment
+    statusOptimal = Intact
+    STAGE
+    {
+        order = 20
+        status = Worn
+        time = 500
+    }
+    STAGE
+    {
+        order = 10
+        returnOrder = 20
+        status = Failed
+        time = 100
+        RESULT
+        {
+            type = preventRunning
+        }
+        RESULT
+        {
+            type = uncharge
+        }
+    }
+}
+```
+
+The massive explosion's fireball has radius `range`, centered on the source vessel at detonation, anchored to that celestial body's coordinates. It renders in flight, map view, and space center until its universal-time expiry. CTShared keeps these temporary records across scenes, not saves; exiting the save clears them. It is an opaque emissive sphere with inward faces and a built-in fog-supporting shader, not a volumetric simulation. Atmospheric-mod compatibility, camera clipping, and interior appearance require in-game testing. Vessel deletion is permanent unless an earlier save is loaded; test on disposable saves.
