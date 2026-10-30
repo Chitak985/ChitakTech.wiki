@@ -402,3 +402,35 @@ MAINTENANCE
 ```
 
 The massive explosion's fireball has radius `range`, centered on the source vessel at detonation, anchored to that celestial body's coordinates. It renders in flight, map view, and space center until its universal-time expiry. CTShared keeps these temporary records across scenes, not saves; exiting the save clears them. It is an opaque emissive sphere with inward faces and a built-in fog-supporting shader, not a volumetric simulation. Atmospheric-mod compatibility, camera clipping, and interior appearance require in-game testing. Vessel deletion is permanent unless an earlier save is loaded; test on disposable saves.
+
+## Numeric setting conditions
+
+A numeric `SETTING` may contain `SETTING_CONDITIONS` with any number of repeated `var` values. Each compares this setting's selected value using Parameter Comparison Expressions. All conditions must pass (AND). Conditions can import **other numeric settings** through `(SETTING:var)`; self-references, dropdown settings, ordinary expression variables, INMAT and OUTMAT are not allowed. Forward references to settings declared later are supported.
+
+```cfg
+SETTING
+{
+    name = Radius
+    var = radius
+    min = 1
+    max = 100
+    default = 2
+    SETTING_CONDITIONS
+    {
+        var = EM1
+        var = L(SETTING:height)/2
+    }
+}
+SETTING
+{
+    name = Height
+    var = height
+    min = 1
+    max = 100
+    default = 10
+}
+```
+
+`M`, `L`, `EM`, and `EL` mean greater than, less than, greater than or equal, and less than or equal, respectively. Everything following that prefix is a direct math expression, without brackets. With no prefix, comparison is exact string equality; square-bracket math interpolation is supported, e.g. `var = [(SETTING:height)-8]`. The current numeric value is formatted using invariant round-trip formatting, so literal equality `2` matches the value 2, but literal `2.0` does not. Constants and math functions are allowed.
+
+Defaults are checked together when loading; invalid syntax or a failing default invalidates the recipe and logs an error. On Done, conditions are checked against the complete proposed selection, before applying any change or resetting progress. Failure shows an error naming the setting and condition, leaving the previous values and progress unchanged. SETTING_CONDITIONS is not supported on dropdown settings; only `var` entries are accepted. An empty node adds no restriction.
