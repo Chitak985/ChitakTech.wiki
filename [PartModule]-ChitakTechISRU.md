@@ -334,6 +334,33 @@ CHITAKTECHISRU_RECIPE
 }
 ```
 
+## Vessel environment variables
+
+ISRU recipes and `ChitakTechGenerator` outputs can use the vessel's current location in string values:
+
+```cfg
+name = [currentBody]Sand
+sourceScatter = Made in [currentBiome] on [currentBody]
+```
+
+`currentBody` is the celestial body's internal name (`body.name`); `currentBiome` is the biome returned by KSP at the vessel's latitude/longitude. Use them as standalone bracketed string variables, optionally surrounded by literal text. They are strings and cannot be used as numbers or in arithmetic. They are resolved when preparing a batch and refreshed for the next batch, rather than changing an unfinished batch's output identity.
+
+`solarMultiplier` is numeric: `vessel.solarFlux / PhysicsGlobals.SolarLuminosityAtHome`, matching the flux ratio used by stock solar panels, or `0` without direct sunlight. It represents sunlight strength relative to the home-world reference, not panel orientation, efficiency, deployment, or obstruction by the vessel's own parts. For example:
+
+```cfg
+// OUTPUT_RESOURCE amount (a math expression)
+amount = 10*solarMultiplier
+// OUTPUT_MATERIAL amount (a General Expression)
+amount = [Floor(10*solarMultiplier)]
+// Recipe duration (must remain positive, including in darkness)
+recipeTime = 10/Max(0.01,solarMultiplier)
+```
+
+Generators accept zero output amounts in darkness; ordinary ISRU retains its positive output-amount requirement. Runtime resource/material names must resolve to existing definitions before work can start. Environment variables are not allowed in recipe-selection/identity fields, material IDs, or setting definitions/options/conditions. The corrected name is `currentBody`; there is no misspelled alias. These vessel variables do not add a vessel context to global material definitions, merging equations, or storage filters.
+
+For generator configuration, see [Generator (PartModule)](ChitakTech-for-modders#generator-partmodule).
+
+
 ## Automated checks
 
 ### Expressions and material conditions
@@ -382,7 +409,7 @@ Each STAGE can contain multiple `RESULT` nodes, evaluated in config order when t
 | `uncharge` | VOID powerfail and immediate charge reset to 0%. |
 | `unchargeConstant` | Same on occurrence; while active forces charge to 0%, blocks charging/running and VOID powerfails if running. |
 | `explode` | Requires `radius` (meters, nonnegative) and `temperature` (Celsius, at least -273.15). Uses the existing EXPLODE part destruction and distance-falling heat logic. |
-| `massiveVesselExplode` | Requires positive finite `range` (meters) and `lifetime` (game-time seconds). Immediately deletes vessels whose center positions lie within range, including unloaded vessels and the source vessel. No heat falloff or part-by-part damage. |
+| `massiveVesselExplode` | Requires positive finite `range` (meters) and `lifetime` (game-time seconds held at full fireball size). Immediately deletes vessels whose center positions lie within range, including unloaded vessels and the source vessel. No heat falloff or part-by-part damage. |
 
 ```cfg
 MAINTENANCE
@@ -413,7 +440,21 @@ MAINTENANCE
 }
 ```
 
-The massive explosion's fireball has radius `range`, centered on the source vessel at detonation, anchored to that celestial body's coordinates. It renders in flight, map view, and space center until its universal-time expiry. CTShared keeps these temporary records across scenes, not saves; exiting the save clears them. It is an opaque emissive sphere with inward faces and a built-in fog-supporting shader, not a volumetric simulation. Atmospheric-mod compatibility, camera clipping, and interior appearance require in-game testing. Vessel deletion is permanent unless an earlier save is loaded; test on disposable saves.
+The massive explosion's fireball has maximum radius `range`. Its center is captured once as a scaled-space offset from the parent body's center. It follows that body's translation, with no orbital velocity or surface rotation; changing the active vessel, floating origin, or scene does not relocate it. CTShared retains the effect when moving between flight, map view, space center, and the editors within the same save, even when KSP replaces its `Game` object. Effects are not written into savefiles; returning to the main menu or changing saves clears them.
+
+The fireball grows linearly from zero to `range` in **2 seconds**, holds full size for **`lifetime` seconds**, then shrinks to zero in **5 seconds**. These durations use game time. Time warp advances the effect too; an explosion hitting the active vessel stops time warp. Animated, randomly seeded turbulence gives the filled fireball moving bright and dark regions. The shader handles views from inside the fireball, scenery occlusion, and local Unity linear/exponential fog; it does not simulate atmospheric scattering.
+
+A separate pale-orange, translucent shockwave grows at the same radial speed (`range / 2` meters per second). It reaches **10 × `range` after 20 seconds** and fades completely by then. It is a shell rather than a filled volume. A short-lived fireball does not truncate this wave. **The wave is visual only:** vessel destruction still occurs immediately within the configured `range`, with no delayed damage at the expanding fronts.
+
+In flight and space center, the main fireball adds flickering orange illumination and the shockwave adds a stronger, brief pale flash as its front passes the observer. These are directional lighting approximations with observer-distance falloff, suitable for very large effects; they do not change temperature or damage and do not illuminate scaled-space planets/map UI. A brief, fading camera shake occurs when the growing fireball or shockwave reaches the viewer. Camera rotations are restored after each render, and scene transitions release lighting and shake without erasing the explosion.
+
+The shader asset bundle at `GameData/ChitakTech/Shaders/explosion-shaders` must accompany the DLL; shader loading failures are logged explicitly. Its Unity 2019.4 source/build project is in `Tools/ExplosionShader`. Atmospheric-mod compatibility and scene-specific lighting/shake should be checked in game.
+
+Loaded victims are destroyed through stock part death, from leaves to root, including crew and physics cleanup. Unloaded victims use stock vessel death. KSP retains its inactive post-flight root/camera anchor when the active vessel dies; no live vessel parts are left behind. A log entry records the explosion radius, lifetime and affected vessel count. Vessel deletion is permanent unless an earlier save is loaded; test on disposable saves.
+
+Maintenance stages run from **highest order to lowest order**. `requiredOrdersAND`, `requiredOrdersOR`, and `requiredOrderNOT` inspect permanent occurrence history, not just the current stage. For an issue intended only between two wear stages, require the entry stage and prohibit the next wear stage; do not prohibit earlier stages that necessarily already occurred. Parallel issues can use `returnOrder` to return to the intended wear stage on repair.
+
+Changing planet/biome resets the converter with VOID semantics even when idle. The log distinguishes resetting an idle converter from voiding a batch; the automatic reset is not a power-shortage event.
 
 ## Numeric setting conditions
 

@@ -126,6 +126,131 @@ ChitakTechISRU is the ISRU of all ISRUs, this module can do it all. Recipe loadi
 ### ISRU Recipe (Top Level Node)
 Recipe used and loaded by ChitakTechISRU. You can see information about it here: [ChitakTechISRU](%5BPartModule%5D-ChitakTechISRU)
 
+### Generator (PartModule)
+
+`ChitakTechGenerator` produces resource and/or material batches without consuming recipe inputs. Put its output, setting, environment, and maintenance nodes directly inside the `MODULE`; it does not load a separate `RECIPE`.
+
+```cfg
+MODULE
+{
+    name = ChitakTechGenerator
+    displayName = Solar generator
+    interval = 2*(SETTING:period)
+    SETTING
+    {
+        name = Period
+        var = period
+        min = 1
+        max = 10
+        default = 1
+        step = 1
+    }
+    OUTPUT_RESOURCE
+    {
+        name = ElectricCharge
+        amount = 10*solarMultiplier
+    }
+    PLANET_CONFIG
+    {
+        name = ALL
+        BIOME_CONFIG
+        {
+            name = ALL
+            intervalMul = 1
+            outResourcesMul = 1
+            outMaterialMul = 1
+        }
+    }
+    MAINTENANCE
+    {
+        name = Wear
+        statusOptimal = Like New
+        STAGE
+        {
+            order = 1
+            status = Worn
+            time = 3600
+            tickRuntime = true
+            intervalMul = 1.25
+            outResourcesMul = 0.8
+            outMaterialMul = 1
+            fixTime = 10
+            RESOURCE_TO_FIX
+            {
+                name = Tape3000
+                amount = 1
+            }
+        }
+    }
+}
+```
+
+`displayName` defaults to `Unknown Generator`; missing or blank names log a warning. It appears in the part menu as **Name: ...**. `interval` defaults to `1` second and must resolve to a finite positive number. It accepts CTMathExpr arithmetic, numeric `(SETTING:var)` imports, and `(OUTMAT:id:field)` imports from its own material outputs. `intervalMul` multiplies this duration, so a larger value makes batches take longer.
+
+**Start generator** starts the timer, with the first batch delivered only after the interval. **Stop generator** discards the unfinished batch and resets its timer. **See/Change Parameters** is available while stopped, including in the editor. Settings, maintenance state, and a partially completed batch are saved; resolved pending outputs are retained across unloading/loading. Like ISRU, production advances while the vessel is loaded, without producing batches for unloaded time. A biome/body transition resets and stops the generator, following ISRU's transition behavior.
+
+Resource outputs search the whole vessel for compatible `ChitakTechStorage` modules. A selected-resource storage must have that resource selected; `multiShared` can accept any supported resource. If no compatible ChitakTech storage exists for an output, stock resource flow is used. A compatible storage that is full, switched off, or transfer-limited does **not** cause fallback to stock tanks. Storage charging, environment rules, capacity, and input-rate budgets still apply. Batch insertion happens at the end of the interval, so the batch must fit the available transfer budget at that time.
+
+Materials go directly into accepting `ChitakTechMaterialStorage` modules anywhere on the vessel, respecting their filters, volume, and amount limits. Outputs may be split across storages. If any resource or material output cannot be stored completely, **the entire batch is discarded**, all partial insertions are undone, a green screen message is shown, and the generator starts the next interval. Repeated messages are limited to one every three real-time seconds. There is no waiting output buffer; `dumpExcess` does not override this whole-batch policy. Material amounts are rounded down to whole instances per batch, with fractional remainders discarded. Zero output is allowed, for example when sunlight scales an amount to zero.
+
+`OUTPUT_MATERIAL` uses ISRU's IDs, ordered parameters, derived parameters, General Expressions, and OUTMAT imports. This alternative module produces logs and uses their amount to determine its interval:
+
+```cfg
+MODULE
+{
+    name = ChitakTechGenerator
+    displayName = Example material generator
+    interval = 2*(OUTMAT:log:amount)
+    SETTING
+    {
+        name = Quantity
+        var = quantity
+        min = 1
+        max = 10
+        step = 1
+    }
+    SETTING
+    {
+        name = Shape
+        var = shape
+        OPTIONS
+        {
+            option = Log
+            option = HalfLog
+        }
+        OPTIONS_DISPLAY
+        {
+            name = Whole log
+            name = Half log
+        }
+    }
+    OUTPUT_MATERIAL
+    {
+        id = log
+        name = Wood
+        shape = (SETTING:shape)
+        size = 1
+        amount = [(SETTING:quantity)]
+        outVolume = [PI*Pow(radius,2)*height]
+        PARAMS
+        {
+            radius = 0.1
+            height = 1
+            sourceScatter = Generated on [currentBody]/[currentBiome]
+        }
+    }
+}
+```
+
+Both numeric and dropdown settings use `SETTING`. Dropdowns have an `OPTIONS` node, optionally paired with `OPTIONS_DISPLAY`; there is no separate dropdown-setting node. ISRU's type checks and `SETTING_CONDITIONS` apply unchanged. See [ISRU settings](%5BPartModule%5D-ChitakTechISRU#recipes).
+
+`PLANET_CONFIG`/`BIOME_CONFIG` use ISRU's planet/biome selection, operating conditions, destructive limits, and deposit conditions. Their only supported multipliers are `intervalMul`, `outResourcesMul`, and `outMaterialMul`, each defaulting to `1`. The two output multipliers may be zero; the interval multiplier must be positive. Biome-local `OUTPUT_RESOURCE` nodes are also supported; input nodes are not.
+
+`MAINTENANCE` supports the same stages, clock flags, repairs, return orders, history conditions, and results as [ISRU maintenance](%5BPartModule%5D-ChitakTechISRU#maintenance-return-stages-and-results), with these three generator multipliers in place of ISRU's multipliers. Biome and maintenance multipliers multiply together. The generator has no charging phase: stopped generators are Off, running generators are Working, and `tickRuntime` counts actual processing time. `powerfailPAUSE` preserves the batch for Start to resume; Stop still discards it. Charging-only results have no charging to control, while uncharge results retain their stop/VOID behavior.
+
+The numeric `solarMultiplier` and string `[currentBody]` / `[currentBiome]` variables are available in both generators and ISRU. See [vessel environment variables](%5BPartModule%5D-ChitakTechISRU#vessel-environment-variables) for their definitions and scope.
+
+
 ### AdvancedStorage (PartModule)
 Stores resource names and amounts in an internal dictionary without creating or exposing stock KSP `RESOURCE` tanks or resource bars. It can be configured for one resource, multiple selectable variants like a B9 part switch module, or multiple resources sharing the same capacity. It also supports resource filters, charging, passive consumption, and configurable failure results.
 
