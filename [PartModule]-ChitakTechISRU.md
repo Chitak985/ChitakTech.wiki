@@ -492,3 +492,7 @@ Defaults are checked together when loading; invalid syntax or a failing default 
 All ISRU converters offer **Run one cycle** alongside their Start Working/Start Converter control, including kerbalEVA and held partEVA converters. It uses the normal start checks and resource/output rules, but stops immediately after one batch successfully completes. High time warp cannot cause extra batches. If a batch is already partially complete, it finishes that batch rather than resetting progress. Missing inputs or output capacity leave it waiting until it can complete (or until you stop it).
 
 The usual **Stop Working/Stop Converter** control cancels the one-cycle run. Starting normally selects continuous operation again. The one-cycle intent is saved with converter state, including held inventory parts, so save/load does not turn it into continuous processing.
+
+## Unloaded vessels
+
+Destructive environment limits also apply to unloaded vessels, destroying the entire craft when violated. See [unloaded-vessel survival checks](ChitakTech-for-modders#unloaded-vessel-survival-checks) for background temperature/G estimates, saved progress, and time-warp sampling limits.

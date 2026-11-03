@@ -565,3 +565,34 @@ general remote console.
   task. MCP tools are discovered when the task starts.
 - A stale `%TEMP%\chitaktech-debug-session.json` can be deleted while KSP is closed; the
   next launch recreates it.
+
+
+## Unloaded-vessel survival checks
+
+Destructive `PLANET_CONFIG` / `BIOME_CONFIG` limits are also checked for unloaded vessels in flight, the tracking station, the space center, and the editors. This applies to `ChitakTechISRU`, `ChitakTechGenerator`, `ChitakTechStorage`, `ChitakTechMaterialStorage`, and `ChitakTechDestructivePart`. No new configuration is required.
+
+The background checker reads the vessel's saved part modules and current part definitions. ISRU uses its saved active recipe, saved settings, imported/local recipes, and MODULE overrides. Planet/biome matching follows the existing exact-name and `ALL` fallback rules. Storage and generator settings do not need to be turned on: survival limits apply while stopped too. A destructive-part module that conflicts with another environment-capable module on the same part is ignored, matching its loaded behavior. Inactive inventory processors (`partEVA`) and cargo inventory contents are not treated as operating vessel parts.
+
+Only `situationDestructive`, `minAltitude`/`maxAltitude`, `minG`/`maxG`, `minTemperature`/`maxTemperature`, and `minPressure`/`maxPressure` are tested. Operating limits, `disabled`, deposit requirements, and multipliers do not destroy a background vessel. This does not add background converter production, maintenance simulation, or storage transfers.
+
+If any checked module exceeds a destructive limit, **the entire unloaded vessel is destroyed**, including its crew through KSP's vessel-death handling. The player receives a screen message identifying the vessel, failed limit, and location. The log also records the sampled universal time. There is no local part explosion or additional blast sphere for this background removal. Loaded vessels retain their existing PartModule behavior.
+
+### Environmental estimates
+
+| Value | Background calculation |
+| --- | --- |
+| Body, altitude, biome | Orbital position at the sampled universal time, with body rotation accounted for when finding historical biomes. Landed/splashed craft use their saved surface coordinates. Altitude is above sea level. |
+| Situation | Landed/splashed/prelaunch state, or flight/space/suborbital conditions derived from sampled altitude and orbit. |
+| Pressure | The body's static atmospheric pressure at sampled altitude, in kPa. |
+| Temperature | KSP's ambient external-temperature function at sampled altitude, in kelvin. This is not aerodynamic heating or individual part temperature. |
+| G-force | Zero for an unloaded ballistic orbit, including atmospheric passages. Landed/splashed craft use local gravitational acceleration divided by standard gravity. This does not simulate drag, thrust, impacts, rotation-induced loads, or centrifugal reduction of surface weight. |
+
+Temperature values retain the usual configuration units, including Celsius suffixes. `currentBody`, `currentBiome`, and saved `SETTING` imports can select background survival rules. Destruction rules depending on `solarMultiplier` are not evaluated: there is no background sunlight/occlusion model. Such a module's background survival profile is skipped with a warning rather than destroying a craft based on an invented sunlight value.
+
+### Time warp, saving, and accuracy
+
+Current conditions and the most recent periapsis/apoapsis inside the elapsed interval are checked promptly. The rest of the path is sampled in steps no larger than 60 game seconds, reduced to 1/720 of the orbital or rotation period when applicable (with a 0.01-second minimum step). Explicit apsis samples catch brief radial altitude/pressure extrema that ordinary evenly spaced checks could miss. Finite sampling can still miss very narrow biome boundaries or other short-lived conditions between samples.
+
+Work is budgeted across vessels and frames. At extreme warp, detailed checks can lag behind game time; the remaining interval is retained instead of discarded. The last checked time and trajectory identity are saved in the scenario, so scene transitions and save/load preserve pending checks. A new vessel or one first checked after installing this feature starts at its current position; it is not judged against its unknown earlier history.
+
+Loading a vessel, changing its trajectory (including teleporting or an SOI change), or moving game time backwards starts a fresh interval. The checker does not reconstruct paths that KSP has not retained, and cannot judge an unsampled passage on a previous orbit after such a change. These background estimates do not alter the vessel's stock orbital motion.

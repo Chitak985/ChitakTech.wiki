@@ -35,3 +35,7 @@ The part explodes when any destructive condition matches or any survival limit i
 Checks run during flight physics updates for loaded parts, not in the editor or for unloaded vessels. Configuration is reloaded from the part definition on startup; no extra saved state is needed.
 
 If the same part has `ChitakTechISRU`, `ChitakTechStorage`, `ChitakTechMaterialStorage`, or another `ChitakTechDestructivePart`, this module logs an error and disables itself. This applies even when the other module has no PLANET_CONFIG or is disabled. The other modules are left untouched. Use their own PLANET_CONFIG support instead.
+
+## Unloaded vessels
+
+Destructive environment limits also apply to unloaded vessels, destroying the entire craft when violated. See [unloaded-vessel survival checks](ChitakTech-for-modders#unloaded-vessel-survival-checks) for background temperature/G estimates, saved progress, and time-warp sampling limits.
