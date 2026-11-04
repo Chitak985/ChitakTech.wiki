@@ -136,6 +136,8 @@ MODULE
     name = ChitakTechGenerator
     displayName = Solar generator
     interval = 2*(SETTING:period)
+    alwaysOn = false
+    hideVoidMessage = false
     SETTING
     {
         name = Period
@@ -189,9 +191,11 @@ MODULE
 
 **Start generator** starts the timer, with the first batch delivered only after the interval. **Stop generator** discards the unfinished batch and resets its timer. **See/Change Parameters** is available while stopped, including in the editor. Settings, maintenance state, and a partially completed batch are saved; resolved pending outputs are retained across unloading/loading. Like ISRU, production advances while the vessel is loaded, without producing batches for unloaded time. A biome/body transition resets and stops the generator, following ISRU's transition behavior.
 
+`alwaysOn` defaults to `false`. With `true`, Start/Stop generator buttons (including EVA controls) and their action-group controls are hidden/disabled. In flight, the generator automatically starts and keeps retrying after it stops, including after a biome transition or maintenance power failure. It still respects maintenance, environment, and deposit restrictions; automatic retries do not repeatedly display manual-start failure messages. A paused batch resumes according to normal maintenance behavior, while a voided batch starts over. Settings can still be configured in the editor before launch; a running generator cannot change settings.
+
 Resource outputs search the whole vessel for compatible `ChitakTechStorage` modules. A selected-resource storage must have that resource selected; `multiShared` can accept any supported resource. If no compatible ChitakTech storage exists for an output, stock resource flow is used. A compatible storage that is full, switched off, or transfer-limited does **not** cause fallback to stock tanks. Storage charging, environment rules, capacity, and input-rate budgets still apply. Batch insertion happens at the end of the interval, so the batch must fit the available transfer budget at that time.
 
-Materials go directly into accepting `ChitakTechMaterialStorage` modules anywhere on the vessel, respecting their filters, volume, and amount limits. Outputs may be split across storages. If any resource or material output cannot be stored completely, **the entire batch is discarded**, all partial insertions are undone, a green screen message is shown, and the generator starts the next interval. Repeated messages are limited to one every three real-time seconds. There is no waiting output buffer; `dumpExcess` does not override this whole-batch policy. Material amounts are rounded down to whole instances per batch, with fractional remainders discarded. Zero output is allowed, for example when sunlight scales an amount to zero.
+Materials go directly into accepting `ChitakTechMaterialStorage` modules anywhere on the vessel, respecting their filters, volume, and amount limits. Outputs may be split across storages. If any resource or material output cannot be stored completely, **the entire batch is discarded**, all partial insertions are undone, a green screen message is shown, and the generator starts the next interval. Repeated messages are limited to one every three real-time seconds. `hideVoidMessage` defaults to `false`; set it to `true` to suppress this output-discard screen message. It does not change rollback, discarding, or retries, and does not suppress other messages or error logs. There is no waiting output buffer; `dumpExcess` does not override this whole-batch policy. Material amounts are rounded down to whole instances per batch, with fractional remainders discarded. Zero output is allowed, for example when sunlight scales an amount to zero.
 
 `OUTPUT_MATERIAL` uses ISRU's IDs, ordered parameters, derived parameters, General Expressions, and OUTMAT imports. This alternative module produces logs and uses their amount to determine its interval:
 
